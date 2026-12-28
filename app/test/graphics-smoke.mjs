@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root=fileURLToPath(new URL('../../server/public/',import.meta.url));
-const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.woff2':'font/woff2'};
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.woff2':'font/woff2','.json':'application/json','.jpg':'image/jpeg'};
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
@@ -120,6 +120,53 @@ try{
   console.log('PASS: real day/night tunnel framebuffer, restrained ordinary lights and boost-only streaks');
   await page.close();
   console.log('PASS: desktop quality modes, day/night switching, race, camera framing, desktop controls');
+  const extreme=await boot({viewport:{width:960,height:540},deviceScaleFactor:1});
+  await extreme.evaluate(()=>document.querySelector('[data-q="4"]').click());
+  await extreme.waitForFunction(()=>__g.graphics.quality===4&&__g.graphics.extreme.heroReady,null,{timeout:90000});
+  const ultra=await extreme.evaluate(()=>{__g.view(1/60);__g.draw();return {gfx:__g.graphics,ao:__g.sampleAO(),gl:__g.R.getContext().getError()}});
+  assert.equal(ultra.gl,0);
+  assert.equal(ultra.gfx.extreme.ao,true);assert.equal(ultra.gfx.extreme.shadow,true);
+  assert.ok(ultra.gfx.extreme.aoFrames>0);assert.ok(ultra.gfx.extreme.heroTriangles>100000);
+  assert.equal(ultra.gfx.extreme.facades,true);assert.ok(ultra.gfx.extreme.scenery>50);
+  assert.ok(ultra.gfx.reflection[0]>640&&ultra.gfx.reflection[0]<=1536);
+  // Non-uniform AO is evidence of rendered contact shading, not an empty pass.
+  assert.ok(ultra.ao.max-ultra.ao.min>7&&ultra.ao.mean>100,JSON.stringify(ultra.ao));
+  // Select all three detailed source bodies, then return to the Kestrel.
+  for(let i=0;i<3;i++){await extreme.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});assert.ok(await extreme.evaluate(()=>__g.graphics.extreme.heroTriangles>100000))}
+  if(process.env.AFTERGLOW_EXTREME_MENU)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_MENU});
+  const xtRace=await extreme.evaluate(()=>{
+    document.querySelector('#start').click();for(let i=0;i<470;i++){__g.step(1/60);__g.view(1/60)}
+    const me=__g.me;me.d=52;me.x=0;me.v=40;me.b=.56;me.h=-.08;me.spin=me.dead=0;
+    __g.cars.filter(c=>c!==me).forEach((c,i)=>{c.d=140+i*12;c.x=i%2?3:-3;c.v=40});
+    __g.inp.drift=true;__g.inp.steer=.8;
+    for(let i=0;i<25;i++){__g.step(1/60);__g.view(1/60)}
+    __g.hud(.2);__g.draw();
+    const drift=__g.graphics.extreme.drift,verts=me.m.b.getObjectByName('paint').geometry.attributes.position.count;
+    __g.inp.drift=false;__g.inp.steer=0;me.boost=1;
+    __g.step(1/60);__g.view(1/60);__g.draw();
+    return {drift,verts,boost:me.m.fl.visible&&me.m.fl.name.includes('dimensional exhaust'),gl:__g.R.getContext().getError(),mode:__g.mode};
+  });
+  assert.equal(xtRace.mode,'race');assert.equal(xtRace.gl,0);assert.ok(xtRace.verts>20000);
+  assert.ok(xtRace.drift.smoke>0&&xtRace.drift.marks>0,JSON.stringify(xtRace));
+  assert.equal(xtRace.boost,true);
+  if(process.env.AFTERGLOW_EXTREME_RACE)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_RACE});
+  const xtTunnel=await extreme.evaluate(()=>{
+    const me=__g.me;me.d=__g.tunnelRange[0]+60;me.x=0;me.v=43;me.h=me.b=0;me.boost=me.mini=0;
+    __g.cars.filter(c=>c!==me).forEach((c,i)=>{c.d=me.d+10+i*10;c.x=i%2?-3.4:3.4;c.h=c.b=0});
+    for(let i=0;i<10;i++){__g.step(1/60);__g.view(1/60)}
+    function check(){
+      __g.draw();const gl=__g.R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);let n=0,visible=0,bright=0;
+      for(let y=h*.18|0;y<h*.9;y+=12)for(let x=w*.1|0;x<w*.9;x+=12){const k=4*(y*w+x),v=(p[k]+p[k+1]+p[k+2])/3;n++;if(v>15)visible++;if(v>242)bright++}
+      return {visible:visible/n,bright:bright/n,error:gl.getError()};
+    }
+    __g.setSky(true);__g.view(1/60);const day=check();
+    __g.setSky(false);__g.view(1/60);__g.hud(.2);const night=check();return {day,night};
+  });
+  for(const a of [xtTunnel.day,xtTunnel.night]){assert.equal(a.error,0);assert.ok(a.visible>.62&&a.bright<.35,JSON.stringify(a))}
+  if(process.env.AFTERGLOW_EXTREME_TUNNEL)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_TUNNEL});
+  await extreme.close();
+  console.log('PASS: Extreme source car, non-uniform SSAO, higher-resolution reflections, PBR facades, boost jets, skid smoke and day/night tunnel');
   const mobile=await boot({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true});
   await mobile.evaluate(()=>{document.querySelector('#start').click();__g.view(1/60);__g.hud(.2);__g.draw()});
   assert.equal(await mobile.locator('#app').evaluate(el=>el.classList.contains('rot')),true);
@@ -133,6 +180,9 @@ try{
   const fallback=await boot({viewport:{width:720,height:480}},true);
   assert.equal(await fallback.evaluate(()=>__g.graphics.hdr),false);
   assert.equal(await fallback.evaluate(()=>__g.graphics.fxaa),true);
+  await fallback.evaluate(()=>{document.querySelector('[data-q="4"]').click();__g.view(1/60);__g.draw()});
+  assert.equal(await fallback.evaluate(()=>__g.graphics.quality),2);
+  assert.equal(await fallback.evaluate(()=>__g.graphics.extreme.ao),false);
   assert.equal(await fallback.evaluate(()=>__g.R.getContext().getError()),0);
   await fallback.close();
   console.log('PASS: WebGL1 low-dynamic-range fallback');
@@ -143,6 +193,11 @@ try{
   assert.equal(offlineAssets.rear,true);
   assert.ok(offlineAssets.tunnelInstances>200);
   assert.ok(offlineAssets.cityInstances>100);
+  await offline.evaluate(()=>document.querySelector('[data-q="4"]').click());
+  await offline.waitForFunction(()=>__g.graphics.quality===4,null,{timeout:90000});
+  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroReady),false);
+  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroTriangles),0);
+  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.ao),true);
   assert.equal(await offline.evaluate(()=>__g.R.getContext().getError()),0);
   await offline.close();
   console.log('PASS: asset load failure keeps procedural graphics and track playable');

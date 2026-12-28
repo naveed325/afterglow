@@ -18,6 +18,23 @@ Without Docker (Node 22 or newer):
 
 For friends elsewhere, `tailscale funnel 2567` gives a temporary public https address, if Funnel is enabled for your tailnet.
 
+### Graphics profiles
+
+- **Smooth**: no planar reflection pass, FXAA, reduced pixel ratio for mobile.
+- **Balanced**: periodically updated lower-resolution road reflections and FXAA.
+- **Best looks**: higher-resolution road reflections, multisampling if supported, FXAA fallback.
+
+The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Day and night share the same track and physics.
+
+### Browser graphics smoke test
+
+After installing dependencies in `app/`, run:
+
+    npx playwright install chromium
+    npm run test:graphics
+
+This checks the desktop quality modes, both lighting presets, race startup, player camera framing, mobile rotation and touch controls, and the WebGL1 fallback. Set `AFTERGLOW_CHROMIUM=/path/to/chromium` to use an existing browser. Set `AFTERGLOW_SOFTWARE_GL=1` for software WebGL in a headless worker; this validates correctness, not device FPS.
+
 ## 2. Put it online from GitHub, with https
 
     git init -b main

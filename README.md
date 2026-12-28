@@ -26,6 +26,19 @@ For friends elsewhere, `tailscale funnel 2567` gives a temporary public https ad
 
 The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Day and night share the same track and physics.
 
+### Premium Grand Prix circuit and Kestrel R
+
+The flagship Kestrel R includes a carbon aero kit, titanium exhaust detail
+and a revised paint finish. The city circuit adds photo-scanned asphalt
+(diffuse, normal and roughness), a photo-based night reflection environment,
+glass skywalks, curbs and instanced street scenery. These are cosmetic:
+the track coordinates, multiplayer protocol and car performance stay the same.
+
+Assets total under 1 MB and are bundled with the web and Android builds.
+The renderer falls back to procedural surfaces and lights if the optional
+photos cannot load. See [asset credits](game/assets/CREDITS.md) for sources
+and licenses.
+
 ### Browser graphics smoke test
 
 After installing dependencies in `app/`, run:

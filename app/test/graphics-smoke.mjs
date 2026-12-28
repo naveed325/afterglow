@@ -28,7 +28,7 @@ try{
     executablePath:process.env.AFTERGLOW_CHROMIUM||undefined,
     args:process.env.AFTERGLOW_SOFTWARE_GL?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[],
   });
-  async function boot(options={},webgl1=false){
+  async function boot(options={},webgl1=false,missingAssets=false){
     const page=await browser.newPage(options);
     page.on('pageerror',err=>errors.push(err.message));
     page.on('console',msg=>{if(msg.type()==='error'&&/WebGL|THREE|shader|framebuffer/i.test(msg.text()))errors.push(msg.text())});
@@ -36,6 +36,7 @@ try{
       const original=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
     });
+    if(missingAssets)await page.route('**/assets/**',route=>route.abort());
     await page.goto(base);
     await page.waitForFunction(()=>window.__g||document.querySelector('#lt').textContent.includes('could not'),null,{timeout:90000});
     assert.equal(await page.evaluate(()=>!!window.__g),true,await page.locator('#lt').textContent());
@@ -44,6 +45,15 @@ try{
     return page;
   }
   const page=await boot({viewport:{width:960,height:540},deviceScaleFactor:1});
+  const assets=await page.evaluate(()=>__g.graphics.assets);
+  for(const name of ['asphalt','normal','roughness','night','kit'])assert.equal(assets[name],true,name+' must load');
+  assert.ok(assets.cityInstances>100);
+  // All three bodies can be previewed; only the high-detail Kestrel uses the new kit.
+  await page.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});
+  assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),false);
+  await page.evaluate(()=>{document.querySelector('#prev').click();__g.view(.1);__g.draw()});
+  assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),true);
+  console.log('PASS: bundled photomaterials and original Kestrel R kit');
   for(const quality of [0,1,2]){
     await page.evaluate(q=>{document.querySelectorAll('#gfx button')[q].click();__g.view(1/60);__g.draw()},quality);
     const state=await page.evaluate(()=>__g.graphics);
@@ -93,6 +103,14 @@ try{
   assert.equal(await fallback.evaluate(()=>__g.R.getContext().getError()),0);
   await fallback.close();
   console.log('PASS: WebGL1 low-dynamic-range fallback');
+  const offline=await boot({viewport:{width:720,height:480}},false,true);
+  const offlineAssets=await offline.evaluate(()=>__g.graphics.assets);
+  for(const name of ['asphalt','normal','roughness','night'])assert.equal(offlineAssets[name],false);
+  assert.equal(offlineAssets.kit,true);
+  assert.ok(offlineAssets.cityInstances>100);
+  assert.equal(await offline.evaluate(()=>__g.R.getContext().getError()),0);
+  await offline.close();
+  console.log('PASS: asset load failure keeps procedural graphics and track playable');
   assert.deepEqual(errors,[]);
 }catch(err){
   console.error(errors);

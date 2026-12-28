@@ -1,0 +1,6 @@
+namespace: dev
+resources: [../base]
+images: [{ name: afterglow, newName: harbor.mgm.localhost:8088/afterglow/server, newTag: CHANGE-ME }]
+patches:
+  - target: { kind: Ingress, name: afterglow }
+    patch: '[{ "op": "replace", "path": "/spec/rules/0/host", "value": "afterglow-dev.localhost" }]'

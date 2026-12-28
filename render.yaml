@@ -1,0 +1,9 @@
+# Render reads this file: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: afterglow
+    runtime: docker
+    plan: free # sleeps after 15 idle minutes; choose a paid plan before a real launch
+    region: singapore # Render's nearest region to India
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit

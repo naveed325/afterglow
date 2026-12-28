@@ -1,0 +1,8 @@
+**/node_modules
+server/public
+app/www
+app/android
+k8s
+store
+.git
+*.zip

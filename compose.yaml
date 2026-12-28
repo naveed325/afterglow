@@ -1,0 +1,6 @@
+services:
+  afterglow:
+    build: .
+    ports: ["2567:2567"]
+    init: true
+    stop_grace_period: 4m # a running race may finish

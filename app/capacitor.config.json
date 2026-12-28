@@ -1,0 +1,7 @@
+{
+  "appId": "com.naveedmulla.afterglow",
+  "appName": "Afterglow",
+  "webDir": "www",
+  "backgroundColor": "#060b12",
+  "plugins": { "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover" } }
+}

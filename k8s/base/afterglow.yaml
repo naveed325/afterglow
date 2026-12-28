@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: afterglow, labels: { app: afterglow } }
+spec:
+  replicas: 1 # rooms live in this pod's memory; see "More players" in the README before raising it
+  selector: { matchLabels: { app: afterglow } }
+  template:
+    metadata:
+      labels: { app: afterglow }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9100" }
+    spec:
+      terminationGracePeriodSeconds: 240 # a running race may finish
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: server
+          image: afterglow
+          ports: [{ name: game, containerPort: 2567 }, { name: metrics, containerPort: 9100 }]
+          readinessProbe: { httpGet: { path: /readyz, port: game }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: game }, initialDelaySeconds: 10, periodSeconds: 15 }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 384Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: afterglow }
+spec:
+  selector: { app: afterglow }
+  ports: [{ name: game, port: 80, targetPort: game }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: afterglow }
+spec:
+  rules:
+    - host: HOST
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: afterglow, port: { name: game } } } }] }

@@ -111,3 +111,18 @@ It drops impossible speeds, teleports, early or changed finish times, power-ups 
 
 Car: "Car Concept" by Eric Chadwick, Darmstadt Graphics Group GmbH, CC BY 4.0, from the Khronos glTF Sample Assets. Modified: logos, plate and textures removed, parts merged and simplified.
 Reflection photo: CC0, from @pmndrs/assets. Font: Saira Condensed, SIL Open Font License. three.js and Colyseus: MIT.
+
+### Boreal Underpass visual overhaul
+
+- Original, track-aligned concrete shell and tiled service walkways, metal guardrails,
+  emergency signs and cabinets, overhead light housings, expansion joints and jet fans.
+  All new geometry is cosmetic and follows the existing course; no change to race rules.
+- Local concrete color / normal / roughness maps (CC0, see game/assets/CREDITS.md),
+  with a procedural fallback and instance-batched fixtures for WebGL/mobile.
+- Neutral tunnel lights function in both daytime and night races. Kestrel R has
+  contour-fit brake cooling ducts, mesh grille textures, split LED rear lenses,
+  revised clearcoat and grooved rubber; ordinary taillights no longer leave laser-like
+  trails. Nitro/drift boosts retain short streaks as gameplay feedback.
+- Test the actual tunnel framebuffer, ordinary/boost effects, mobile and WebGL1 via
+  `cd app && npm run build && npm run test:graphics`. Device-specific frame rate and
+  Android APK performance still require a physical-device test.

@@ -1,7 +1,8 @@
 # Afterglow premium circuit — asset credits
 
 The new circuit scenery and Kestrel R aero details in `premium.js` are original
-procedural meshes. The underlying Car Concept model retains its existing
+procedural meshes. The Boreal Underpass and contoured Kestrel R cooling grilles
+in `realistic.js` are also original meshes. The underlying Car Concept model retains its existing
 CC BY 4.0 attribution (Eric Chadwick, DGG, Khronos glTF sample assets).
 
 The following reference materials are from Poly Haven, licensed CC0 1.0
@@ -14,6 +15,12 @@ The following reference materials are from Poly Haven, licensed CC0 1.0
 - **Vignaioli Night** — https://polyhaven.com/a/vignaioli_night
   (`city-night.hdr`). The 1K Radiance HDRI was box-filtered in linear
   radiance to 512×256 and re-encoded as RGBE for mobile-friendly reflections.
+
+- **Concrete Wall 008**, Charlotte Baglioni (photography), Dario Barresi
+  (processing) — https://polyhaven.com/a/concrete_wall_008
+  (`concrete-color.jpg`, `concrete-normal.jpg`, `concrete-roughness.jpg`).
+  Original 1K maps verified against the Poly Haven API hashes, reduced to
+  512×512 JPEGs, with the resized OpenGL normal vectors renormalized.
 
 All textures are included with the application; there are no live dependencies
 on Poly Haven during gameplay. No Asphalt/other commercial game assets are used.

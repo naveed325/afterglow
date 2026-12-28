@@ -46,14 +46,17 @@ try{
   }
   const page=await boot({viewport:{width:960,height:540},deviceScaleFactor:1});
   const assets=await page.evaluate(()=>__g.graphics.assets);
-  for(const name of ['asphalt','normal','roughness','night','kit'])assert.equal(assets[name],true,name+' must load');
+  for(const name of ['asphalt','normal','roughness','night','concrete','kit','rear'])assert.equal(assets[name],true,name+' must load');
   assert.ok(assets.cityInstances>100);
+  assert.ok(assets.tunnelInstances>200);
+  assert.ok(assets.tunnelFixtures>20);
   // All three bodies can be previewed; only the high-detail Kestrel uses the new kit.
   await page.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});
   assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),false);
+  assert.equal(await page.evaluate(()=>__g.graphics.assets.rear),false);
   await page.evaluate(()=>{document.querySelector('#prev').click();__g.view(.1);__g.draw()});
   assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),true);
-  console.log('PASS: bundled photomaterials and original Kestrel R kit');
+  console.log('PASS: bundled photomaterials, architectural tunnel and contour-fit Kestrel R details');
   for(const quality of [0,1,2]){
     await page.evaluate(q=>{document.querySelectorAll('#gfx button')[q].click();__g.view(1/60);__g.draw()},quality);
     const state=await page.evaluate(()=>__g.graphics);
@@ -85,6 +88,36 @@ try{
   assert.ok(race.screen.every(n=>Number.isFinite(n)&&Math.abs(n)<.98),JSON.stringify(race));
   assert.equal(race.glError,0);
   if(process.env.AFTERGLOW_SCREENSHOT)await page.screenshot({path:process.env.AFTERGLOW_SCREENSHOT});
+  // Drive the already-started race into the actual underpass, including the
+  // tunnel in the user's screenshot. Check the rendered framebuffer itself:
+  // a valid GL status alone would miss a black or completely washed-out frame.
+  const tunnel=await page.evaluate(()=>{
+    const d=__g.tunnelRange[0]+64,me=__g.me;
+    me.d=d;me.x=0;me.v=40;me.h=0;me.b=0;me.boost=0;me.mini=0;
+    __g.inp.steer=0;__g.inp.drift=false;__g.inp.brake=false;
+    __g.cars.filter(c=>c!==me).forEach((c,i)=>{c.d=d+10+i*7;c.x=i%2?-3.5:3.5;c.v=40;c.h=c.b=0});
+    for(let i=0;i<12;i++){__g.step(1/60);__g.view(1/60)}
+    const sample=()=>{
+      __g.draw();const gl=__g.R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);
+      let count=0,visible=0,bright=0,min=255,max=0;
+      for(let y=Math.floor(h*.15);y<h*.9;y+=12)for(let x=Math.floor(w*.12);x<w*.88;x+=12){const i=4*(y*w+x),v=(p[i]+p[i+1]+p[i+2])/3;count++;if(v>16)visible++;if(v>242)bright++;min=Math.min(min,v);max=Math.max(max,v)}
+      return {visible:visible/count,bright:bright/count,range:max-min,error:gl.getError()};
+    };
+    __g.setSky(false);__g.view(1/60);const night=sample(),normalTrail=me.tr.m.visible;
+    __g.setSky(true);__g.view(1/60);const day=sample();
+    __g.setSky(false);me.boost=1;__g.step(1/60);__g.view(1/60);const boostTrail=me.tr.m.visible;
+    me.boost=0;me.mini=0;__g.step(1/60);__g.view(1/60);__g.hud(.2);__g.draw();
+    return {night,day,normalTrail,boostTrail,d:me.d};
+  });
+  for(const sample of [tunnel.night,tunnel.day]){
+    assert.equal(sample.error,0);
+    assert.ok(sample.visible>.7&&sample.bright<.35&&sample.range>35,JSON.stringify(sample));
+  }
+  assert.equal(tunnel.normalTrail,false);
+  assert.equal(tunnel.boostTrail,true);
+  if(process.env.AFTERGLOW_TUNNEL_SCREENSHOT)await page.screenshot({path:process.env.AFTERGLOW_TUNNEL_SCREENSHOT});
+  console.log('PASS: real day/night tunnel framebuffer, restrained ordinary lights and boost-only streaks');
   await page.close();
   console.log('PASS: desktop quality modes, day/night switching, race, camera framing, desktop controls');
   const mobile=await boot({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true});
@@ -105,8 +138,10 @@ try{
   console.log('PASS: WebGL1 low-dynamic-range fallback');
   const offline=await boot({viewport:{width:720,height:480}},false,true);
   const offlineAssets=await offline.evaluate(()=>__g.graphics.assets);
-  for(const name of ['asphalt','normal','roughness','night'])assert.equal(offlineAssets[name],false);
+  for(const name of ['asphalt','normal','roughness','night','concrete'])assert.equal(offlineAssets[name],false);
   assert.equal(offlineAssets.kit,true);
+  assert.equal(offlineAssets.rear,true);
+  assert.ok(offlineAssets.tunnelInstances>200);
   assert.ok(offlineAssets.cityInstances>100);
   assert.equal(await offline.evaluate(()=>__g.R.getContext().getError()),0);
   await offline.close();

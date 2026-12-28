@@ -126,3 +126,25 @@ Reflection photo: CC0, from @pmndrs/assets. Font: Saira Condensed, SIL Open Font
 - Test the actual tunnel framebuffer, ordinary/boost effects, mobile and WebGL1 via
   `cd app && npm run build && npm run test:graphics`. Device-specific frame rate and
   Android APK performance still require a physical-device test.
+
+### Extreme graphics preset
+
+Select **Extreme** from the garage on a capable WebGL 2 GPU with float color
+buffer support. High (the former Best looks), Balanced and Smooth remain
+available and no Extreme geometry is downloaded unless selected.
+
+- Restored licensed source car geometry (~140K triangles in the body and
+  single-wheel assembly pack), baked AO UVs and high-detail wheel parts.
+- Half-resolution geometry-aware SSAO with depth-adaptive upsampling,
+  local shadow-casting fixture, high-resolution reflection target (up to
+  1536×864), MSAA where supported and up to 4096 directional shadow maps.
+- Physically based facade/retail maps, coastal stone, street safety detail,
+  volumetric-looking exhaust jets, drifting smoke and surface skid ribbons.
+- Extreme is optional; older WebGL 1 GPUs fall back to High, an unavailable
+  mesh payload falls back to the existing cars, and the existing post-race
+  auto-quality reducer drops Extreme directly to High if necessary.
+
+The browser renders the scene, not the Render container. The unchanged
+Dockerfile packages the same local web assets; no GPU service is required.
+Extreme increases client GPU/VRAM cost. Benchmark on a real device before
+expecting a particular FPS. Test: `cd app && npm run test:graphics`.

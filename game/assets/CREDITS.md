@@ -24,3 +24,22 @@ The following reference materials are from Poly Haven, licensed CC0 1.0
 
 All textures are included with the application; there are no live dependencies
 on Poly Haven during gameplay. No Asphalt/other commercial game assets are used.
+
+## Extreme source car
+The optional high-detail geometry is reconstructed from the original
+**Car Concept** by Eric Chadwick, Darmstadt Graphics Group GmbH, from
+Khronos glTF Sample Assets (CC BY 4.0; based on a CC0 model by Unity Fan).
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+License: https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/LICENSE.md
+
+`hero-*.bin`, `hero-mesh.json` and `hero-ao.jpg`: restored source geometry,
+surface normals, UV2 and non-branded occlusion map; transforms applied and
+quantized, parts grouped, the source plate, emblem, over-dense wipers and
+trademark/logo textures omitted. A simple original wiper pair and Afterglow
+aero kit replace those items. The mesh payload is gzip-compressed and split
+into local chunks; it is loaded only on Extreme selection. Reproduce with
+`python tools/build-extreme-car.py <CarConcept/glTF directory> game/assets`.
+No commercial racing-game asset or brand is included.
+
+The facade and shop textures, coastline props, exhaust jets, skid ribbons
+and smoke shaders in `extreme.js` are original procedural graphics.

@@ -43,3 +43,16 @@ No commercial racing-game asset or brand is included.
 
 The facade and shop textures, coastline props, exhaust jets, skid ribbons
 and smoke shaders in `extreme.js` are original procedural graphics.
+
+## Frostpeak alpine village
+The mountains, chalets, pines, snowbanks, barriers, signs and cable car in
+`alpine.js` are original procedural geometry and canvas textures. Four
+reference photos come from the Babylon.js Assets library
+(https://github.com/BabylonJS/Assets), licensed CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), resized and saved as JPEG:
+`alpine-rock.jpg` and `alpine-rock-normal.jpg` (rockyGround),
+`alpine-planks.jpg` (wood) and `alpine-timber.jpg` (woodAlbedo).
+
+## Music
+"Whiteout", "Apex" and "Firstsnow" (`game/music/`) were composed and synthesised
+for Afterglow by `tools/make-music.py`. No samples or existing songs are used.

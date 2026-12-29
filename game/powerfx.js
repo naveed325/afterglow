@@ -116,7 +116,8 @@
   function update(dt){
    shieldMaterial.uniforms.clock.value=(shieldMaterial.uniforms.clock.value+dt)%600;
    for(const v of Object.values(shared))v.ripple.uniforms.phase.value=shieldMaterial.uniforms.clock.value*3;
-   for(const q of pool)if(q.t>0){q.t=Math.max(0,q.t-dt);const f=1-q.t/q.max;q.g.visible=q.t>0;q.g.scale.setScalar(.35+q.size*(1-(1-f)**2));q.material.uniforms.a.value=(1-f)**1.5;q.material.uniforms.phase.value=f*10;q.halo.material.opacity=(1-f)**3*.8;q.halo.scale.setScalar(.8+q.size*.72);q.rim.material.opacity=(1-f)**2*.65;q.rim.rotation.set(f*2,0,f*1.2)}
+   for(const q of pool)if(q.t>0){q.t=Math.max(0,q.t-dt);const f=1-q.t/q.max;q.g.visible=q.t>0;const S=.35+q.size*(1-(1-f)**2);q.g.scale.setScalar(S);q.rim.scale.setScalar(Math.min(1,2.3/S)); // the tilted ring must never sweep past the chase camera
+   q.material.uniforms.a.value=(1-f)**1.5;q.material.uniforms.phase.value=f*10;q.halo.material.opacity=(1-f)**3*.8;q.halo.scale.setScalar(.8+q.size*.72);q.rim.material.opacity=(1-f)**2*.65;q.rim.rotation.set(f*2,0,f*1.2)}
   }
   return {pickup,animatePickup,projectile,release,wave,burst,update,reset(){for(const q of pool){q.t=0;q.g.visible=false}},get stats(){return {pickups,bursts:totalBursts,activeBursts:pool.filter(q=>q.g.visible).length,poolSize:pool.length}}};
  }

@@ -39,7 +39,7 @@ trademark/logo textures omitted. A simple original wiper pair and Afterglow
 aero kit replace those items. The mesh payload is gzip-compressed and split
 into local chunks; it is loaded only on Extreme selection. Reproduce with
 `python tools/build-extreme-car.py <CarConcept/glTF directory> game/assets`.
-No commercial racing-game asset or brand is included.
+Legacy source/hero geometry is retained as repository history but no longer loaded by the running game. The four current vehicles are independently generated in bodies.js, and manufacturer names are descriptive only (no OEM endorsement or licensed OEM mesh). The CC0 environment photograph is reused by env.js. No commercial racing-game asset is included.
 
 The facade and shop textures, coastline props, exhaust jets, skid ribbons
 and smoke shaders in `extreme.js` are original procedural graphics.

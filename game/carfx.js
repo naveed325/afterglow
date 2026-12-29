@@ -22,7 +22,7 @@
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.41,.42),cScr*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.175,.18),cRaw*.6);diffuseColor.rgb*=1.-soot*.5;}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.62,max(cScr,uD*.35));')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  {vec3 g=oP*190.;float keep=1.-smoothstep(.25,1.1,length(fwidth(g)));if(keep>.01){vec3 c=floor(g);normal=normalize(normal+(vec3(cH(c),cH(c+7.),cH(c+13.))-.5)*.17*keep*(1.-cScr));}}`)
+  {vec3 g=oP*190.;float keep=1.-smoothstep(.25,1.1,length(fwidth(g)));if(keep>.01){vec3 c=floor(g);normal=normalize(normal+(vec3(cH(c),cH(c+7.),cH(c+13.))-.5)*.028*keep*(1.-cScr));}}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   if(uFix>0.&&uFix<1.){float line=mix(2.7,-2.7,uFix),e=abs(oP.z-line);totalEmissiveRadiance+=vec3(.55,1.,.35)*(exp(-e*e*160.)*1.5+exp(-e*7.)*.28);}`);
  }
@@ -45,8 +45,8 @@
 
  // ---- distance model: the light car clustered onto a grid, everything in one mesh
  const TONE={paint:null,trim:[.10,.11,.12],blk:[.045,.05,.055],seat:[.06,.05,.05],red:[.85,.10,.07],wh:[.8,.86,.9],chr:[.6,.62,.64],glass:[.05,.07,.085],tyre:[.055,.057,.06],rim:[.5,.52,.54],rimd:[.09,.1,.11],disc:null,pad:null,wing:[.05,.055,.06]};
- function distant(parts,wheels,wx,wr,zs,grid=.085){
-  const P=[],C=[],I=[],key=new Map,sum=[],add=(g,tone,flag,m,s)=>{const a=g.attributes.position.array,x=g.index.array,map=new Int32Array(a.length/3);for(let i=0;i<a.length;i+=3){let X=a[i],Y=a[i+1],Z=a[i+2];if(m){X=X*m[3]+m[0];Y+=m[1];Z=Z*m[3]+m[2]}const k=Math.round(X/s)+','+Math.round(Y/s)+','+Math.round(Z/s)+','+tone;let n=key.get(k);if(n===undefined){n=sum.length;key.set(k,n);sum.push([0,0,0,0]);C.push(...(flag||[-1,-1,-1]))}const q=sum[n];q[0]+=X;q[1]+=Y;q[2]+=Z;q[3]++;map[i/3]=n}
+ function distant(parts,wheels,wx,wr,zs,grid=.085,wheelScale=1){
+  const P=[],C=[],I=[],key=new Map,sum=[],add=(g,tone,flag,m,s)=>{const a=g.attributes.position.array,x=g.index.array,map=new Int32Array(a.length/3);for(let i=0;i<a.length;i+=3){let X=a[i],Y=a[i+1],Z=a[i+2];if(m){X=X*m[3]*wheelScale+m[0];Y=Y*wheelScale+m[1];Z=Z*m[3]*wheelScale+m[2]}const k=Math.round(X/s)+','+Math.round(Y/s)+','+Math.round(Z/s)+','+tone;let n=key.get(k);if(n===undefined){n=sum.length;key.set(k,n);sum.push([0,0,0,0]);C.push(...(flag||[-1,-1,-1]))}const q=sum[n];q[0]+=X;q[1]+=Y;q[2]+=Z;q[3]++;map[i/3]=n}
    for(let i=0;i<x.length;i+=3){const p=map[x[i]],q=map[x[i+1]],r=map[x[i+2]];if(p!==q&&q!==r&&p!==r)I.push(p,q,r)}};
   for(const k in parts)if(parts[k]&&k!=='seat'&&k!=='chr')add(parts[k],k,TONE[k],null,k==='paint'?grid:grid*1.15);for(const k of['tyre','rim'])for(const z of zs)for(const s of[-1,1])add(wheels[k],k+z+s,TONE[k],[s*wx,wr,z,s],.13);
   for(const q of sum)P.push(q[0]/q[3],q[1]/q[3],q[2]/q[3]);const seen=new Set,J=[];for(let i=0;i<I.length;i+=3){const k=[I[i],I[i+1],I[i+2]].sort((a,b)=>a-b).join();if(!seen.has(k)){seen.add(k);J.push(I[i],I[i+1],I[i+2])}}
@@ -57,7 +57,7 @@
  const WHEELS=[{n:'Silver',c:0xc8ced3,r:.16,m:1},{n:'Black',c:0x14171a,r:.28,m:.75},{n:'Bronze',c:0x9a6b36,r:.24,m:1},{n:'Aero',c:0xc8ced3,r:.2,m:1,aero:true}];
  let aeroG=null;const aero=()=>{if(aeroG)return aeroG;const p=[],id=[],n=30;const ring=(r,x)=>{const b=p.length/3;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;p.push(x,Math.cos(a)*r,Math.sin(a)*r)}return b},r=[ring(.045,.052),ring(.10,.05),ring(.19,.062),ring(.262,.036)];for(let k=0;k<3;k++)for(let i=0;i<n;i++){if(k===1&&i%6>3)continue;const a=r[k]+i,b=r[k+1]+i;id.push(a,b,a+1,a+1,b,b+1)}for(let i=1;i<n-1;i++)id.push(r[0],r[0]+i,r[0]+i+1);aeroG=new T.BufferGeometry;aeroG.setAttribute('position',new T.Float32BufferAttribute(p,3));aeroG.setIndex(id);aeroG.computeVertexNormals();return aeroG};
  const PAINTS=[['Ember',0xdb6836],['Racing red',0xb3161b],['Sunflower',0xe0a312],['Fern',0x2f6f45],['Lagoon',0x1a8f9c],['Cobalt',0x1f4fa3],['Plum',0x5b2a63],['Chalk',0xdfe3e4],['Graphite',0x3b4147],['Onyx',0x101316]];
- const FINISH=[{n:'Metallic',roughness:.21,metalness:.5,clearcoat:1,clearcoatRoughness:.05},{n:'Gloss',roughness:.36,metalness:.04,clearcoat:1,clearcoatRoughness:.03},{n:'Satin',roughness:.46,metalness:.35,clearcoat:.18,clearcoatRoughness:.5}];
+ const FINISH=[{n:'Metallic',roughness:.24,metalness:.44,clearcoat:1,clearcoatRoughness:.075},{n:'Gloss',roughness:.36,metalness:.04,clearcoat:1,clearcoatRoughness:.03},{n:'Satin',roughness:.46,metalness:.35,clearcoat:.18,clearcoatRoughness:.5}];
 
  // ---- cockpit: dashboard, screen and a wheel that turns
  function cockpit(canvas){const g=new T.Group,dark=new T.MeshStandardMaterial({color:0x3a4046,roughness:.82,side:DB}),soft=new T.MeshStandardMaterial({color:0x2b3036,roughness:.95,side:DB}),trim=new T.MeshStandardMaterial({color:0xb25a2c,roughness:.6,side:DB});

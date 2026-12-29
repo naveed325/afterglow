@@ -166,7 +166,7 @@
   // cast shadows nearby. Large terrain stays one mesh.
   let visibleTrees=0,detailedTrees=0;
   const forward=new T.Vector3();
-  return {root,road,treeCount,update(camera,level,quality=2){
+  return {root,road,treeCount,wet:on=>venue?.wet(on),reflectOnly(on,cam){venue?.reflectOnly(on,cam);for(const c of chunks)if(on){c.keep=c.group.visible;c.group.visible=c.keep&&Math.hypot(c.x-cam.position.x,c.z-cam.position.z)<150}else c.group.visible=c.keep;for(const q of posts)if(on){q.keep=q.mesh.visible;q.mesh.visible=false}else q.mesh.visible=q.keep},update(camera,level,quality=2){
    visibleTrees=detailedTrees=0;
    const d=(quality===0?300:quality===1?390:480)-level*44,detail=(quality===0?70:quality===1?120:170)-level*12;
    camera.getWorldDirection(forward);venue?.update(camera,level,quality,performance.now()/1000);

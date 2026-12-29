@@ -22,7 +22,8 @@ For friends elsewhere, `tailscale funnel 2567` gives a temporary public https ad
 
 - **Smooth**: no planar reflection pass, FXAA, reduced pixel ratio for mobile.
 - **Balanced**: periodically updated lower-resolution road reflections and FXAA.
-- **Best looks**: higher-resolution road reflections, multisampling if supported, FXAA fallback.
+- **High**: improved reflective materials and FXAA during races; optional multisampling in the garage.
+- **Extreme**: licensed detailed hero car, contact shading, and enhanced city materials. All profiles adapt their race rendering budget to the device.
 
 The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Day and night share the same track and physics.
 
@@ -127,24 +128,44 @@ Reflection photo: CC0, from @pmndrs/assets. Font: Saira Condensed, SIL Open Font
   `cd app && npm run build && npm run test:graphics`. Device-specific frame rate and
   Android APK performance still require a physical-device test.
 
-### Extreme graphics preset
+### Extreme graphics and adaptive race rendering
 
 Select **Extreme** from the garage on a capable WebGL 2 GPU with float color
-buffer support. High (the former Best looks), Balanced and Smooth remain
-available and no Extreme geometry is downloaded unless selected.
+buffer support. High, Balanced and Smooth remain available; no Extreme geometry
+is downloaded unless selected. The detailed licensed source car and PBR city
+materials are retained.
 
-- Restored licensed source car geometry (~140K triangles in the body and
-  single-wheel assembly pack), baked AO UVs and high-detail wheel parts.
-- Half-resolution geometry-aware SSAO with depth-adaptive upsampling,
-  local shadow-casting fixture, high-resolution reflection target (up to
-  1536×864), MSAA where supported and up to 4096 directional shadow maps.
-- Physically based facade/retail maps, coastal stone, street safety detail,
-  volumetric-looking exhaust jets, drifting smoke and surface skid ribbons.
-- Extreme is optional; older WebGL 1 GPUs fall back to High, an unavailable
-  mesh payload falls back to the existing cars, and the existing post-race
-  auto-quality reducer drops Extreme directly to High if necessary.
+The browser, not the Render container, renders the scene. A high-quality preset
+does not guarantee 60 FPS: client GPU, resolution, driver and browser matter.
+During countdown and races, the frame-time governor monitors sustained frame
+intervals and adjusts the rendering budget in bounded steps with recovery
+hysteresis. It never changes the chosen preset, car physics, AI, steering help,
+power-up duration, network messages or course. It progressively reduces render
+resolution, bloom resolution, reflection refresh and shadow cost, then disables
+the expensive optional screen-space effects if necessary. After sustained
+headroom, detail returns gradually. The HUD shows when adaptive rendering is
+active. The garage retains more detail for inspection.
 
-The browser renders the scene, not the Render container. The unchanged
-Dockerfile packages the same local web assets; no GPU service is required.
-Extreme increases client GPU/VRAM cost. Benchmark on a real device before
-expecting a particular FPS. Test: `cd app && npm run test:graphics`.
+- Screen-space occlusion reads the main scene's separate depth texture rather
+  than rendering a second copy of all geometry. Eight rotated samples at reduced
+  resolution plus depth-aware upsampling retain contact detail. Extreme and
+  race profiles use FXAA to avoid multisample resolve and extra color copies.
+- Planar reflection updates at a limited cadence (starting at one in three race
+  frames in Extreme), with a target up to 800x450 in races. Day shadows refresh
+  at a limited cadence; the garage can use the additional shadow-casting spot.
+- Static instanced props are spatially batched and distant groups are culled.
+  Shader warm-up no longer forces an entire scene draw and CPU/GPU readback.
+- The six original power-ups have distinct 3D pickups, color-coded icon labels,
+  energy contact bursts, tapered homing bolts, metallic mines, expanding shock
+  waves and a hex-grid shield. Nitro uses dimensional exhaust on the player's
+  High/Extreme car. Effects share geometry and materials, with a fixed burst pool
+  and no added real-time lights; power-up mechanics are unchanged.
+
+Tests:
+`cd app && npm run test:graphics` runs the existing visual checks.
+`npm run test:adaptive` adds deterministic governor tests plus a browser check
+for all six power-ups, depth occlusion, reflection cadence, spatial batching
+and budget reduction/recovery. Both browser tests accept
+`AFTERGLOW_CHROMIUM=/path/to/chromium` and `AFTERGLOW_SOFTWARE_GL=1`.
+A software renderer checks correctness and workload changes, not physical
+device FPS. No extra Render GPU deployment or server setting is required.

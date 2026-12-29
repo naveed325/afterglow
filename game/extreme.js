@@ -80,20 +80,16 @@
     return matCache.get(material);
   }
 
-  // Screen-space ambient occlusion: an optimized, half-resolution depth
-  // prepass, geometry-aware normals, rotated disk sampling and depth-aware
-  // upsampling. The original renderer still handles the main color/MSAA pass.
+  // Screen-space ambient occlusion from the existing opaque scene depth.
+  // No duplicate geometry pass; reduced-resolution sampling and edge-aware upsampling.
   function contactPass(renderer,scene,camera){
-    const depth=new T.WebGLRenderTarget(1,1,{format:T.RGBAFormat,type:T.UnsignedByteType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,stencilBuffer:false});
     const ao=new T.WebGLRenderTarget(1,1,{format:T.RGBAFormat,type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
-    const opaque=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
-    opaque.blending=T.NoBlending;
     const vertex='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
     const plane=new T.PlaneGeometry(2,2),quad=new T.Mesh(plane),fs=new T.Scene(),flat=new T.Camera();quad.frustumCulled=false;fs.add(quad);
-    const uniforms={d:{value:depth.texture},inv:{value:new T.Matrix4()},proj:{value:new T.Vector2()},px:{value:new T.Vector2(1,1)},nearFar:{value:new T.Vector2()}};
+    const uniforms={d:{value:null},inv:{value:new T.Matrix4()},proj:{value:new T.Vector2()},px:{value:new T.Vector2(1,1)},nearFar:{value:new T.Vector2()}};
     const common=`#include <packing>
       varying vec2 v;uniform sampler2D d;uniform vec2 px,nearFar;
-      float getD(vec2 u){return unpackRGBAToDepth(texture2D(d,clamp(u,px*.5,1.-px*.5)));}
+      float getD(vec2 u){return texture2D(d,clamp(u,px*.5,1.-px*.5)).r;}
       float getZ(vec2 u){return perspectiveDepthToViewZ(getD(u),nearFar.x,nearFar.y);}`;
     const compute=new T.ShaderMaterial({uniforms,vertexShader:vertex,depthTest:false,depthWrite:false,
       fragmentShader:common+`uniform mat4 inv;uniform vec2 proj;
@@ -107,8 +103,8 @@
         float dist=-p.z,radius=clamp(.62+dist*.019,.65,2.2),occ=0.,asum=0.;
         vec2 rr=min(proj*radius/max(dist,.5)*.5,px*28.);
         float phase=6.28318*fract(sin(dot(floor(v/px),vec2(127.1,311.7)))*43758.5453);
-        for(int i=0;i<16;i++){
-          float j=float(i),f=(j+.5)/16.,a=phase+j*2.399963,rad=sqrt(f);
+        for(int i=0;i<8;i++){
+          float j=float(i),f=(j+.5)/8.,a=phase+j*2.399963,rad=sqrt(f);
           vec2 suv=v+vec2(cos(a),sin(a))*rr*rad;
           if(min(min(suv.x,suv.y),min(1.-suv.x,1.-suv.y))<.001)continue;
           vec3 q=positionAt(suv)-p;float len=length(q);
@@ -126,8 +122,8 @@
         vec3 c=texture2D(tDiffuse,v).rgb;
         if(getD(v)>.99998){gl_FragColor=vec4(c,1.);return;}
         float z=getZ(v),sum=0.,w=0.;
-        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-          vec2 u=v+vec2(float(i),float(j))*px*1.35;
+        for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+          vec2 u=v+(vec2(float(i),float(j))-.5)*px*1.4;
           float dz=abs(getZ(u)-z),k=exp(-dz/max(.12,abs(z)*.018))/(1.+float(i*i+j*j));
           sum+=texture2D(aTex,u).r*k;w+=k;
         }
@@ -137,32 +133,18 @@
         gl_FragColor=vec4(c,1.);
       }`});
     const pass={enabled:false,needsSwap:true,renderToScreen:false,clear:false,frames:0,
-      setSize(w,h){const s=Math.min(.60,960/w,540/h),x=Math.max(1,Math.round(w*s)),y=Math.max(1,Math.round(h*s));depth.setSize(x,y);ao.setSize(x,y);uniforms.px.value.set(1/x,1/y)},
-      get size(){return [depth.width,depth.height]},
+      setSize(w,h){const s=Math.min(.43,640/w,360/h),x=Math.max(1,Math.round(w*s)),y=Math.max(1,Math.round(h*s));ao.setSize(x,y);uniforms.px.value.set(1/x,1/y)},
+      get size(){return [ao.width,ao.height]},
       sample(){
         const bytes=new Uint8Array(ao.width*ao.height*4);renderer.readRenderTargetPixels(ao,0,0,ao.width,ao.height,bytes);
         let min=255,max=0,total=0,n=0;for(let i=0;i<bytes.length;i+=16){const v=bytes[i];min=Math.min(min,v);max=Math.max(max,v);total+=v;n++}
         return {min,max,mean:total/n};
       },
       render(r,write,read){
-        const clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),oldMat=scene.overrideMaterial,background=scene.background,shadows=r.shadowMap.enabled;
-        const hidden=[];
-        // Transparent effects, decals, sprites, rain, sky and alpha-tested
-        // leaves should not cast opaque screen-space silhouettes.
-        scene.traverseVisible(o=>{
-          if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite))return;
-          const mats=Array.isArray(o.material)?o.material:[o.material];
-          if(!o.isMesh||mats.some(m=>!m||m.transparent||!m.depthWrite||m.alphaTest>.01)){
-            hidden.push(o);o.visible=false;
-          }
-        });
-        try{
-          scene.overrideMaterial=opaque;scene.background=null;r.shadowMap.enabled=false;
-          r.setClearColor(0xffffff,1);r.setRenderTarget(depth);r.clear(true,true,true);r.render(scene,camera);
-        }finally{
-          scene.overrideMaterial=oldMat;scene.background=background;r.shadowMap.enabled=shadows;r.setClearColor(clear,alpha);
-          hidden.forEach(o=>o.visible=true);
-        }
+        // The main scene is rendered straight into the composer's read buffer.
+        // The write buffer has its own depth attachment, avoiding feedback.
+        if(!read.depthTexture)throw Error('AO needs main scene depth');
+        uniforms.d.value=read.depthTexture;
         uniforms.inv.value.copy(camera.projectionMatrixInverse);
         uniforms.proj.value.set(camera.projectionMatrix.elements[0],camera.projectionMatrix.elements[5]);
         uniforms.nearFar.value.set(camera.near,camera.far);

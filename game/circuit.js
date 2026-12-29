@@ -57,7 +57,7 @@
    color.push(tint,tint*.99,tint*.93);
   }
   geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.computeVertexNormals();
-  addMesh(geo,material({map:grass,vertexColors:true,color:0xb0bc94}), 'Contoured grassland terrain',false);
+  addMesh(geo,material({map:grass,vertexColors:true,color:0x839076}), 'Contoured grassland terrain',false);
   // Track-conforming ribbons preserve the racing geometry and cabinet-free kerbs.
   const surface=(records,mat,name)=>{
    const p=[],u=[],c=[],ix=[];
@@ -76,12 +76,12 @@
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return addMesh(g,mat,name);
   };
   const white=()=>[1,1,1],records=(profile,repeat,col=white)=>[-1,1].map(side=>({start:0,end:N,side,profile,repeat,col}));
-  surface(records([[HW-.02,-.012],[HW+1.12,-.025],[HW+5.4,-.10]],3),material({map:gravel,color:0xd5caba,vertexColors:true}), 'Gravel safety shoulder');
-  surface(records([[HW+5.35,-.10],[HW+18,-.38],[HW+28,-.95]],7),material({map:grass,color:0xc0cba5,vertexColors:true}),'Trackside grass apron');
+  surface(records([[HW-.02,-.012],[HW+1.12,-.025],[HW+5.4,-.10]],3),material({map:gravel,color:0xbeb4a3,vertexColors:true}), 'Gravel safety shoulder');
+  surface(records([[HW+5.35,-.10],[HW+18,-.38],[HW+28,-.95]],7),material({map:grass,color:0x8e9b7a,vertexColors:true}),'Trackside grass apron');
   // Alternating bevelled kerbs, independent geometry blocks for crisp breaks.
   const kerbs=[];
   for(const side of [-1,1])for(let i=0;i<N;i+=1){
-   const c=i%2===0?[.79,.23,.14]:[.88,.86,.77];
+   const c=i%2===0?[.58,.13,.09]:[.80,.78,.71];
    kerbs.push({start:i,end:Math.min(i+1,N),side,profile:[[HW-.36,.023],[HW-.12,.075],[HW+.60,.083],[HW+.89,-.015]],repeat:1.6,col:(_,k)=>c.map(v=>v*(k===2?.85:1))});
   }
   surface(kerbs,material({vertexColors:true,roughness:.92}), 'Bevelled red and ivory racing kerbs');
@@ -107,7 +107,7 @@
   // higher concrete impact walls at distinctive corners.
   surface(records([[HW+1.05,.34],[HW+.98,.48],[HW+1.08,.63],[HW+.97,.74],[HW+1.1,.91]],4),steel,'Profiled Armco safety rails');
   const fence=texture(128,128,(g,w,h)=>{g.strokeStyle='#a3aeafaa';g.lineWidth=2;for(let i=-4;i<8;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32+128,128);g.stroke();g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32-128,128);g.stroke()}});
-  surface(records([[HW+1.9,.9],[HW+2.12,2.75]],2.5),new T.MeshStandardMaterial({map:fence,alphaTest:.35,side:db,roughness:.8,metalness:.35,color:0x9fa8a5}),'Catch fencing');
+  surface(records([[HW+1.9,.9],[HW+2.12,2.75]],2.5),new T.MeshStandardMaterial({map:fence,alphaTest:.35,side:db,roughness:.8,metalness:.35,color:0x7c8889}),'Catch fencing');
   for(let i=0;i<N;i+=2)for(const s of [-1,1]){
    instance(cube,steel,i,s*(HW+1.2),.49,0,.10,.98,.12);
    instance(cube,dark,i,s*(HW+2.09),1.48,0,.085,2.96,.085);
@@ -152,12 +152,13 @@
    }
   });
   const bark=texture(128,256,(g,w,h)=>{g.fillStyle='#776d58';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const x=rand()*w,y=rand()*h,n=range(40,135)|0;g.fillStyle='rgba('+n+','+(n*.89|0)+','+(n*.72|0)+',.42)';g.fillRect(x,y,range(.7,3.8),range(2,22))}});
-  const leafMat=material({map:leaf,alphaTest:.48,roughness:1,color:0xd3dbba}),barkMat=material({map:bark,color:0xaf9e82,roughness:.97}),leafDepth=new T.MeshDepthMaterial({map:leaf,alphaTest:.48,side:db,depthPacking:T.RGBADepthPacking});
+  const leafMat=material({map:leaf,alphaTest:.48,roughness:1,color:0x929f83}),barkMat=material({map:bark,color:0x998b75,roughness:.97}),leafDepth=new T.MeshDepthMaterial({map:leaf,alphaTest:.48,side:db,depthPacking:T.RGBADepthPacking});
   const cloud=(type,low=false)=>{
    const p=[],uv=[],norm=[],ix=[];
-   for(let j=0;j<(low?10:28);j++){
-    const a=j*2.39996,r=range(.45,2.6)*(type===1?.8:1),y=range(3.8,8.6),center=v(Math.sin(a)*r,y,Math.cos(a)*r);
-    const size=range(2.0,3.7)*(type===1?.83:1)*(low?1.38:1);
+   for(let j=0;j<(low?12:28);j++){
+    // Broader, interlocking crowns; narrower taper for the second tree form.
+    const a=j*2.39996,y=range(4.1,8.25),width=Math.sqrt(Math.max(.12,1-Math.pow((y-6.1)/2.7,2))),r=range(.25,2.05)*width*(type===1?.72:1),center=v(Math.sin(a)*r,y,Math.cos(a)*r);
+    const size=range(2.8,4.2)*(type===1?.86:1)*(low?1.40:1);
     for(const b of [a,a+1.57]){
      const u=v(Math.cos(b),.12,Math.sin(b)),v0=v(-Math.sin(b)*.15,.99,Math.cos(b)*.15),n=new T.Vector3().crossVectors(u,v0).normalize(),base=p.length/3;
      for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const pt=center.clone().addScaledVector(u,x*size*.5).addScaledVector(v0,z*size*.5);p.push(pt.x,pt.y,pt.z);uv.push((x+1)*.5,(z+1)*.5);norm.push(n.x,n.y,n.z)}
@@ -166,7 +167,7 @@
    }
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3));g.setIndex(ix);return g;
   };
-  const trunk=new T.CylinderGeometry(.13,.29,7.7,8,3);trunk.translate(0,3.85,0);
+  const trunk=new T.CylinderGeometry(.10,.29,6.7,8,3);trunk.translate(0,3.35,0);
   const trees=[cloud(0),cloud(1)],farTrees=[cloud(0,true),cloud(1,true)],bins=new Map();
   const tree=(x,z,size,type)=>{const key=Math.floor(x/150)+':'+Math.floor(z/150)+':'+type;if(!bins.has(key))bins.set(key,{type,list:[],cx:0,cz:0});const b=bins.get(key);obj.position.set(x,height(x,z)+.07,z);obj.rotation.set(0,range(0,6.28),range(-.025,.025));obj.scale.set(size,size*range(.92,1.13),size);obj.updateMatrix();b.list.push(obj.matrix.clone());b.cx+=x;b.cz+=z};
   // Dense woodland beyond safety shoulders; keep sightlines and pit complex clear.

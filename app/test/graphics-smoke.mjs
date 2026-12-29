@@ -37,6 +37,7 @@ try{
       HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl2'?null:original.call(this,type,...args)};
     });
     if(missingAssets)await page.route('**/assets/**',route=>route.abort());
+    await page.addInitScript(()=>localStorage.setItem('ag_sceneTheme',JSON.stringify('night')));
     await page.goto(base);
     await page.waitForFunction(()=>window.__g||document.querySelector('#lt').textContent.includes('could not'),null,{timeout:90000});
     assert.equal(await page.evaluate(()=>!!window.__g),true,await page.locator('#lt').textContent());

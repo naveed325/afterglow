@@ -25,9 +25,28 @@ For friends elsewhere, `tailscale funnel 2567` gives a temporary public https ad
 - **High**: improved reflective materials and FXAA during races; optional multisampling in the garage.
 - **Extreme**: licensed detailed hero car, contact shading, and enhanced city materials. All profiles adapt their race rendering budget to the device.
 
-The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Day and night share the same track and physics.
+The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Pinecrest GP, Coastal Day and Neon Night share the same track layout and physics. Select the scenery in the garage; Pinecrest is the default for new installations.
 
-### Premium Grand Prix circuit and Kestrel R
+### Pinecrest GP and racing combat
+
+Pinecrest GP is an original open-air circuit environment with textured dry
+asphalt, rubber deposits, red/ivory raised kerbs, gravel shoulders, contoured
+grass terrain, wooded hills, catch fencing, pit buildings and grandstands.
+The previous Coastal Day and Neon Night environments remain selectable.
+Pinecrest skips the wet-road reflection pass and culls distant tree batches
+as the adaptive budget falls. The terrain changes are visual: race layout,
+manual steering, car performance and track-space coordinates stay the same.
+
+All six power-ups have original larger glowing pickup glyphs, ground markers
+and distinct effects. Select a collected power with **1–3**; press **Q** or
+tap **AIM FRONT / AIM REAR** to change the bolt's direction. The bolt seeks the
+closest rival in the selected direction (if in range), while shock emits an
+expanding pulse and mine drops behind the car. Nitro, shield and repair have
+distinct activation bursts. A lock marker and acquisition/activation messages
+clarify combat. The online event row remains six numeric fields; all clients
+should update together for rear bolt support.
+
+### Premium city circuit and Kestrel R
 
 The flagship Kestrel R includes a carbon aero kit, titanium exhaust detail
 and a revised paint finish. The city circuit adds photo-scanned asphalt
@@ -46,6 +65,7 @@ After installing dependencies in `app/`, run:
 
     npx playwright install chromium
     npm run test:graphics
+    npm run test:circuit       # new environment and all six powers
 
 This checks the desktop quality modes, both lighting presets, race startup, player camera framing, mobile rotation and touch controls, and the WebGL1 fallback. Set `AFTERGLOW_CHROMIUM=/path/to/chromium` to use an existing browser. Set `AFTERGLOW_SOFTWARE_GL=1` for software WebGL in a headless worker; this validates correctness, not device FPS.
 

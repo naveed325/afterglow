@@ -23,12 +23,13 @@ try{
  const page=await browser.newPage({viewport:{width:900,height:506},deviceScaleFactor:1});
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error'&&/WebGL|THREE|shader|framebuffer/i.test(m.text()))errors.push(m.text())});
+ await page.addInitScript(()=>localStorage.setItem('ag_sceneTheme',JSON.stringify('night')));
  await page.goto(base);await page.waitForFunction(()=>window.__g||document.querySelector('#lt').textContent.includes('could not'),null,{timeout:90000});
  assert.ok(await page.evaluate(()=>!!window.__g),await page.locator('#lt').textContent());
  await page.evaluate(()=>{__g.stop();document.querySelector('[data-q="4"]').click()});
  await page.waitForFunction(()=>__g.graphics.quality===4&&__g.graphics.extreme.heroReady,null,{timeout:90000});
- const menu=await page.evaluate(()=>{__g.view(1/60);__g.draw();return {g:__g.graphics,ao:__g.sampleAO(),err:__g.R.getContext().getError(),steering:document.querySelector('#hlp [data-h="0"]').getAttribute('aria-pressed')}});
- assert.equal(menu.err,0);assert.equal(menu.steering,'true');assert.equal(menu.g.extreme.ao,true);
+ const menu=await page.evaluate(()=>{__g.view(1/60);__g.draw();return {g:__g.graphics,ao:__g.sampleAO(),err:__g.R.getContext().getError(),steering:document.querySelector('#hlp')===null}});
+ assert.equal(menu.err,0);assert.equal(menu.steering,true);assert.equal(menu.g.extreme.ao,true);
  assert.equal(menu.g.msaa,false);assert.ok(menu.ao.max-menu.ao.min>7,JSON.stringify(menu.ao));assert.ok(menu.g.extreme.heroTriangles>100000);assert.ok(menu.g.performance.spatial.total>10);
  console.log('PASS: latest manual steering UI, full Extreme hero, single-scene depth AO, spatial batches');
  if(process.env.AG_MENU)await page.screenshot({path:process.env.AG_MENU});
@@ -36,7 +37,7 @@ try{
    document.querySelector('#start').click();
    for(let i=0;i<245;i++){__g.step(1/60);__g.view(1/60)}
    // Place car in pickup corridor and keep other cars clear; use the unchanged public gameplay API.
-   const me=__g.me;__g.help=true;me.d=__g.L*.06-9;me.x=0;me.v=36;me.h=me.b=0;me.spin=me.dead=0;
+   const me=__g.me;me.d=__g.L*.06-9;me.x=0;me.v=36;me.h=me.b=0;me.spin=me.dead=0;
    __g.cars.filter(c=>c!==me).forEach((c,i)=>{c.d=me.d+80+i*10;c.x=i%2?-3:3;c.v=36});
    me.slots=['nitro','shield','repair'];me.hp=30;__g.use(me,0);__g.use(me,0);__g.use(me,0);
    me.slots=['bolt','mine','shock'];__g.use(me,0);__g.use(me,0);__g.use(me,0);

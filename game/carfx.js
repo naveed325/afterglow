@@ -3,7 +3,7 @@
 (function(){
  'use strict';
  const T=window.THREE,DB=T.DoubleSide;
- const HEAD=`varying vec3 oP;uniform float uD,uSeed,uFix,uClock;
+ const HEAD=`varying vec3 oP;uniform float uD,uSeed,uFix,uClock;uniform vec4 uHit;
  float cH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
  float cN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(cH(i),cH(i+vec3(1,0,0)),f.x),mix(cH(i+vec3(0,1,0)),cH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cH(i+vec3(0,0,1)),cH(i+vec3(1,0,1)),f.x),mix(cH(i+vec3(0,1,1)),cH(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
@@ -28,7 +28,7 @@
  }
  function glass(q,U){
   bind(q,U);q.fragmentShader=HEAD+q.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-  if(uD>.38){float f=smoothstep(.38,.85,uD),c=0.;for(int k=0;k<2;k++){float h=float(k);vec3 hit=vec3((cH(vec3(uSeed,h,3.))-.5)*.9,.93+h*.08,h<.5?.72:-.95);vec3 d=oP-hit;float r=length(d),a=atan(d.y*2.2+d.z,d.x),R=(.22+.75*f)*(1.-h*.25);
+  if(uD>.38){float f=smoothstep(.38,.85,uD),c=0.;for(int k=0;k<2;k++){float h=float(k);vec3 hit=vec3((cH(vec3(uSeed,h,3.))-.5)*.9,h<.5?uHit.x:uHit.z,h<.5?uHit.y:uHit.w);vec3 d=oP-hit;float r=length(d),a=atan(d.y*2.2+d.z,d.x),R=(.22+.75*f)*(1.-h*.25);
    float ray=abs(fract(a*2.23+cN(vec3(r*7.,h,uSeed))*.55)-.5),web=abs(fract(r*7.5+cN(vec3(a*3.,h,1.))*.9)-.5);
    c=max(c,(smoothstep(.055/max(r*6.,.6),0.,ray)+smoothstep(.07,0.,web)*step(cN(vec3(a*4.,floor(r*7.5),2.)),.55))*smoothstep(R,R*.35,r));c=max(c,smoothstep(.07,.02,r));}
    c=clamp(c,0.,1.)*f;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.92,.95),c*.85);diffuseColor.a=mix(diffuseColor.a,.96,c);}`);
@@ -37,7 +37,7 @@
   bind(q,U);q.fragmentShader=HEAD+q.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float side=sign(oP.x)*(fract(uSeed*3.7)>.5?1.:-1.),lim=side>0.?.45:.78,out1=smoothstep(lim,lim+.12,uD),fl=step(.55,cN(vec3(uClock*17.,side,uSeed)));totalEmissiveRadiance*=mix(1.,fl*.35*(1.-smoothstep(lim+.1,lim+.2,uD)),out1);diffuseColor.rgb*=1.-out1*.55;}`);
  }
- const uniforms=()=>({uD:{value:0},uSeed:{value:Math.random()*50},uFix:{value:0},uClock:clock}),clock={value:0};
+ const uniforms=()=>({uD:{value:0},uSeed:{value:Math.random()*50},uFix:{value:0},uClock:clock,uHit:{value:new T.Vector4(.93,.72,1.01,-.95)}}),clock={value:0};
  const own=(base,kind,U)=>{const m=base.clone();m.onBeforeCompile=kind==='glass'?q=>glass(q,U):q=>lamp(q,U);m.customProgramCacheKey=()=>'ag-'+kind;return m};
  // health → visible damage; a repair is swept in over a second
  function health(c,dt){const m=c.m,u=m.U.dmg,want=c.dead?0:Math.min(1,Math.max(0,1-c.hp/100));if(want<m.shown-.02&&!c.dead){if(!(m.fix>0)){m.fix=.001;m.from=m.shown}}

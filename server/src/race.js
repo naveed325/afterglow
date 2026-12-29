@@ -2,6 +2,7 @@ import { Room, matchMaker, ServerError } from '@colyseus/core';
 import * as metrics from './metrics.js';
 
 export const TRACK = 2524.665774796087; // lap length in metres, the same as in the game
+const CARS = 9; // how many cars the game offers
 const LAPS = 3, MAX = 8, TOP = 112, SLACK = 70; // fastest possible car in m/s; metres of slack for network hiccups
 const QUICK_WAIT = 12, QUICK_ALONE = 6;
 const num = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : null);
@@ -51,7 +52,7 @@ export class RaceRoom extends Room {
   }
 
   onJoin(c, o = {}) {
-    const p = { j: ++this.order, st: 'l', n: int(o.n, 0, 255, 0), c: int(o.c, 0, 2, 0) };
+    const p = { j: ++this.order, st: 'l', n: int(o.n, 0, 255, 0), c: int(o.c, 0, CARS - 1, 0) };
     this.players.set(c.sessionId, p);
     this.mark(c.sessionId, p);
     metrics.players.add(1);
@@ -91,7 +92,7 @@ export class RaceRoom extends Room {
     if (!p || !m || typeof m !== 'object') return;
     const out = {}, now = Date.now(), r = this.race;
     if (Number.isInteger(m.n)) out.n = int(m.n, 0, 255, p.n);
-    if (Number.isInteger(m.c)) out.c = int(m.c, 0, 2, p.c);
+    if (Number.isInteger(m.c)) out.c = int(m.c, 0, CARS - 1, p.c);
     if (m.st === 'l') { Object.assign(out, { st: 'l', s: null, b: null, e: null }); }
     const mine = r && r.pl.findIndex(q => q[0] === c.sessionId);
     if (r && mine >= 0) {

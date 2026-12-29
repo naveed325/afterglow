@@ -139,7 +139,7 @@ The browser, not the Render container, renders the scene. A high-quality preset
 does not guarantee 60 FPS: client GPU, resolution, driver and browser matter.
 During countdown and races, the frame-time governor monitors sustained frame
 intervals and adjusts the rendering budget in bounded steps with recovery
-hysteresis. It never changes the chosen preset, car physics, AI, steering help,
+hysteresis. It never changes the chosen preset, car physics, AI, steering,
 power-up duration, network messages or course. It progressively reduces render
 resolution, bloom resolution, reflection refresh and shadow cost, then disables
 the expensive optional screen-space effects if necessary. After sustained

@@ -2,7 +2,7 @@ import { Room, matchMaker, ServerError } from '@colyseus/core';
 import * as metrics from './metrics.js';
 
 export const TRACK = 2524.665774796087; // lap length in metres, the same as in the game
-const CARS = 9; // how many cars the game offers
+const CARS = 4; // how many cars the game offers
 const LAPS = 3, MAX = 8, TOP = 112, SLACK = 70; // fastest possible car in m/s; metres of slack for network hiccups
 const QUICK_WAIT = 12, QUICK_ALONE = 6;
 const num = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : null);

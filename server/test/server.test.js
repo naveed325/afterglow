@@ -31,9 +31,11 @@ test('friends join with the code, and only the host starts', async () => {
   const a = await create(); assert.match(a.code, /^\d{4}$/);
   const b = await join(a.code); await wait(200);
   assert.equal(Object.keys(a.seen.P).length, 2); assert.equal(b.seen.P[a.id].j, 1);
+  b.room.send('p', { c: 3 }); await wait(150); assert.equal(a.seen.P[b.id].c, 3);
+  b.room.send('p', { c: 8 }); await wait(150); assert.equal(a.seen.P[b.id].c, 3);
   b.room.send('start', { gm: 1, lvl: 2 }); await wait(200); assert.equal(a.seen.go, null);
   a.room.send('start', { gm: 1, lvl: 2 }); await wait(200);
-  assert.deepEqual(b.seen.go.pl, [[a.id, 0, 1], [b.id, 1, 2]]); assert.equal(b.seen.go.gm, 1);
+  assert.deepEqual(b.seen.go.pl, [[a.id, 0, 1], [b.id, 3, 2]]); assert.equal(b.seen.go.gm, 1);
   await a.room.leave(); await b.room.leave();
 });
 

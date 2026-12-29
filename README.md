@@ -23,9 +23,9 @@ For friends elsewhere, `tailscale funnel 2567` gives a temporary public https ad
 - **Smooth**: no planar reflection pass, FXAA, reduced pixel ratio for mobile.
 - **Balanced**: periodically updated lower-resolution road reflections and FXAA.
 - **High**: improved reflective materials and FXAA during races; optional multisampling in the garage.
-- **Extreme**: licensed detailed hero car, contact shading, and enhanced city materials. All profiles adapt their race rendering budget to the device.
+- **Extreme**: detailed original car geometry, contact shading, and enhanced city materials. All profiles adapt their race rendering budget to the device.
 
-The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Pinecrest GP, Coastal Day and Neon Night share the same track layout and physics. Select the scenery in the garage; Pinecrest is the default for new installations.
+The renderer uses half-float scene and bloom targets when WebGL2 supports renderable floating-point color buffers. Devices without that extension use the ordinary 8-bit render path. Pinecrest GP, Frostpeak, Coastal Day and Neon Night share the same track layout and physics. Select the scenery in the garage; Pinecrest is the default for new installations.
 
 ### Pinecrest GP and racing combat
 
@@ -46,15 +46,23 @@ distinct activation bursts. A lock marker and acquisition/activation messages
 clarify combat. The online event row remains six numeric fields; all clients
 should update together for rear bolt support.
 
-### Premium city circuit and Kestrel R
+### German performance lineup and premium city circuit
 
-The flagship Kestrel R includes a carbon aero kit, titanium exhaust detail
-and a revised paint finish. The city circuit adds photo-scanned asphalt
+The four original interpretations are **BMW M4, Mercedes-AMG C 63, Audi R8
+and Volkswagen Golf R**. Each uses independently generated body panels, lamps,
+grille, tyres, wheels, distinct axle spacing and two mesh-detail levels,
+plus a single-mesh distance LOD. All AI cars use these models as well. The
+names are descriptive; these are not licensed manufacturer models or copies
+of commercial racing-game assets. Use the same version for multiplayer:
+the selection indices are now 0–3. Existing car selection and paint presets
+are migrated to new keys.
+
+The city circuit adds photo-scanned asphalt
 (diffuse, normal and roughness), a photo-based night reflection environment,
 glass skywalks, curbs and instanced street scenery. These are cosmetic:
 the track coordinates, multiplayer protocol and car performance stay the same.
 
-Assets total under 1 MB and are bundled with the web and Android builds.
+The assets are bundled with the web and Android builds.
 The renderer falls back to procedural surfaces and lights if the optional
 photos cannot load. See [asset credits](game/assets/CREDITS.md) for sources
 and licenses.
@@ -66,6 +74,7 @@ After installing dependencies in `app/`, run:
     npx playwright install chromium
     npm run test:graphics
     npm run test:circuit       # new environment and all six powers
+    npm run test:lineup        # new four-car geometry and real browser race
 
 This checks the desktop quality modes, both lighting presets, race startup, player camera framing, mobile rotation and touch controls, and the WebGL1 fallback. Set `AFTERGLOW_CHROMIUM=/path/to/chromium` to use an existing browser. Set `AFTERGLOW_SOFTWARE_GL=1` for software WebGL in a headless worker; this validates correctness, not device FPS.
 
@@ -140,9 +149,9 @@ Reflection photo: CC0, from @pmndrs/assets. Font: Saira Condensed, SIL Open Font
   All new geometry is cosmetic and follows the existing course; no change to race rules.
 - Local concrete color / normal / roughness maps (CC0, see game/assets/CREDITS.md),
   with a procedural fallback and instance-batched fixtures for WebGL/mobile.
-- Neutral tunnel lights function in both daytime and night races. Kestrel R has
-  contour-fit brake cooling ducts, mesh grille textures, split LED rear lenses,
-  revised clearcoat and grooved rubber; ordinary taillights no longer leave laser-like
+- Neutral tunnel lights function in both daytime and night races. The German lineup has
+  individual grille and rear-light signatures, revised clearcoat and grooved rubber;
+  ordinary taillights no longer leave laser-like
   trails. Nitro/drift boosts retain short streaks as gameplay feedback.
 - Test the actual tunnel framebuffer, ordinary/boost effects, mobile and WebGL1 via
   `cd app && npm run build && npm run test:graphics`. Device-specific frame rate and
@@ -151,9 +160,9 @@ Reflection photo: CC0, from @pmndrs/assets. Font: Saira Condensed, SIL Open Font
 ### Extreme graphics and adaptive race rendering
 
 Select **Extreme** from the garage on a capable WebGL 2 GPU with float color
-buffer support. High, Balanced and Smooth remain available; no Extreme geometry
-is downloaded unless selected. The detailed licensed source car and PBR city
-materials are retained.
+buffer support. High, Balanced and Smooth remain available; all four original models use the same efficient geometry pipeline. The obsolete
+source car is no longer loaded at runtime; Extreme retains PBR city materials and
+contact shading.
 
 The browser, not the Render container, renders the scene. A high-quality preset
 does not guarantee 60 FPS: client GPU, resolution, driver and browser matter.

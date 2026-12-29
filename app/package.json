@@ -10,6 +10,7 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "test:graphics": "npm run web && node test/graphics-smoke.mjs",
+    "test:lineup": "node test/lineup.mjs && npm run build -- solo && node test/lineup-smoke.mjs",
     "test:circuit": "npm run build -- solo && node test/circuit-smoke.mjs",
     "test:adaptive": "node --test test/budget.test.mjs && npm run build -- solo && node test/adaptive-smoke.mjs"
   },

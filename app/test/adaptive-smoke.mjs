@@ -30,8 +30,8 @@ try{
  await page.waitForFunction(()=>__g.graphics.quality===4&&__g.graphics.extreme.heroReady,null,{timeout:90000});
  const menu=await page.evaluate(()=>{__g.view(1/60);__g.draw();return {g:__g.graphics,ao:__g.sampleAO(),err:__g.R.getContext().getError(),steering:document.querySelector('#hlp')===null}});
  assert.equal(menu.err,0);assert.equal(menu.steering,true);assert.equal(menu.g.extreme.ao,true);
- assert.equal(menu.g.msaa,false);assert.ok(menu.ao.max-menu.ao.min>7,JSON.stringify(menu.ao));assert.ok(menu.g.extreme.heroTriangles>100000);assert.ok(menu.g.performance.spatial.total>10);
- console.log('PASS: latest manual steering UI, full Extreme hero, single-scene depth AO, spatial batches');
+ assert.equal(menu.g.msaa,false);assert.ok(menu.ao.max-menu.ao.min>7,JSON.stringify(menu.ao));assert.ok(menu.g.extreme.heroTriangles>25000);assert.ok(menu.g.performance.spatial.total>10);
+ console.log('PASS: latest manual steering UI, new high-detail German car, single-scene depth AO, spatial batches');
  if(process.env.AG_MENU)await page.screenshot({path:process.env.AG_MENU});
  const full=await page.evaluate(()=>{
    document.querySelector('#start').click();

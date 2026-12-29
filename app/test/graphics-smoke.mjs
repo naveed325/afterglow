@@ -51,13 +51,15 @@ try{
   assert.ok(assets.cityInstances>100);
   assert.ok(assets.tunnelInstances>200);
   assert.ok(assets.tunnelFixtures>20);
-  // All three bodies can be previewed; only the high-detail Kestrel uses the new kit.
-  await page.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});
-  assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),false);
-  assert.equal(await page.evaluate(()=>__g.graphics.assets.rear),false);
-  await page.evaluate(()=>{document.querySelector('#prev').click();__g.view(.1);__g.draw()});
-  assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),true);
-  console.log('PASS: bundled photomaterials, architectural tunnel and contour-fit Kestrel R details');
+  // Every model has a unique body, original aero part and identification plate.
+  const roster=await page.evaluate(()=>__g.CARS.map(c=>c.n));
+  assert.deepEqual(roster,['BMW M4','Mercedes-AMG C 63','Audi R8','Volkswagen Golf R']);
+  for(let i=0;i<4;i++){
+    await page.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});
+    assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),true);
+    assert.equal(await page.evaluate(()=>__g.graphics.assets.rear),true);
+  }
+  console.log('PASS: bundled photomaterials, architectural tunnel and four original cars');
   for(const quality of [0,1,2]){
     await page.evaluate(q=>{document.querySelectorAll('#gfx button')[q].click();__g.view(1/60);__g.draw()},quality);
     const state=await page.evaluate(()=>__g.graphics);
@@ -127,13 +129,13 @@ try{
   const ultra=await extreme.evaluate(()=>{__g.view(1/60);__g.draw();return {gfx:__g.graphics,ao:__g.sampleAO(),gl:__g.R.getContext().getError()}});
   assert.equal(ultra.gl,0);
   assert.equal(ultra.gfx.extreme.ao,true);assert.equal(ultra.gfx.extreme.shadow,true);
-  assert.ok(ultra.gfx.extreme.aoFrames>0);assert.ok(ultra.gfx.extreme.heroTriangles>100000);
+  assert.ok(ultra.gfx.extreme.aoFrames>0);assert.ok(ultra.gfx.extreme.heroTriangles>25000);
   assert.equal(ultra.gfx.extreme.facades,true);assert.ok(ultra.gfx.extreme.scenery>50);
   assert.ok(ultra.gfx.reflection[0]>640&&ultra.gfx.reflection[0]<=1536);
   // Non-uniform AO is evidence of rendered contact shading, not an empty pass.
   assert.ok(ultra.ao.max-ultra.ao.min>7&&ultra.ao.mean>100,JSON.stringify(ultra.ao));
-  // Select all three detailed source bodies, then return to the Kestrel.
-  for(let i=0;i<3;i++){await extreme.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});assert.ok(await extreme.evaluate(()=>__g.graphics.extreme.heroTriangles>100000))}
+  // Select all four detailed bodies, then return to the BMW.
+  for(let i=0;i<4;i++){await extreme.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});assert.ok(await extreme.evaluate(()=>__g.graphics.extreme.heroTriangles>25000))}
   if(process.env.AFTERGLOW_EXTREME_MENU)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_MENU});
   const xtRace=await extreme.evaluate(()=>{
     document.querySelector('#start').click();for(let i=0;i<470;i++){__g.step(1/60);__g.view(1/60)}
@@ -147,7 +149,7 @@ try{
     __g.step(1/60);__g.view(1/60);__g.draw();
     return {drift,verts,boost:me.m.fl.visible&&me.m.fl.name.includes('dimensional exhaust'),gl:__g.R.getContext().getError(),mode:__g.mode};
   });
-  assert.equal(xtRace.mode,'race');assert.equal(xtRace.gl,0);assert.ok(xtRace.verts>20000);
+  assert.equal(xtRace.mode,'race');assert.equal(xtRace.gl,0);assert.ok(xtRace.verts>9000);
   assert.ok(xtRace.drift.smoke>0&&xtRace.drift.marks>0,JSON.stringify(xtRace));
   assert.equal(xtRace.boost,true);
   if(process.env.AFTERGLOW_EXTREME_RACE)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_RACE});
@@ -167,7 +169,7 @@ try{
   for(const a of [xtTunnel.day,xtTunnel.night]){assert.equal(a.error,0);assert.ok(a.visible>.62&&a.bright<.35,JSON.stringify(a))}
   if(process.env.AFTERGLOW_EXTREME_TUNNEL)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_TUNNEL});
   await extreme.close();
-  console.log('PASS: Extreme source car, non-uniform SSAO, higher-resolution reflections, PBR facades, boost jets, skid smoke and day/night tunnel');
+  console.log('PASS: Extreme German car, non-uniform SSAO, higher-resolution reflections, PBR facades, boost jets, skid smoke and day/night tunnel');
   const mobile=await boot({viewport:{width:390,height:844},deviceScaleFactor:1.5,hasTouch:true,isMobile:true});
   await mobile.evaluate(()=>{document.querySelector('#start').click();__g.view(1/60);__g.hud(.2);__g.draw()});
   assert.equal(await mobile.locator('#app').evaluate(el=>el.classList.contains('rot')),true);
@@ -196,8 +198,8 @@ try{
   assert.ok(offlineAssets.cityInstances>100);
   await offline.evaluate(()=>document.querySelector('[data-q="4"]').click());
   await offline.waitForFunction(()=>__g.graphics.quality===4,null,{timeout:90000});
-  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroReady),false);
-  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroTriangles),0);
+  assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroReady),true);
+  assert.ok(await offline.evaluate(()=>__g.graphics.extreme.heroTriangles>25000));
   assert.equal(await offline.evaluate(()=>__g.graphics.extreme.ao),true);
   assert.equal(await offline.evaluate(()=>__g.R.getContext().getError()),0);
   await offline.close();

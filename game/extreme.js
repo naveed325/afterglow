@@ -96,7 +96,8 @@
       vec3 positionAt(vec2 u){float z=getD(u);vec4 p=inv*vec4(u*2.-1.,z*2.-1.,1.);return p.xyz/p.w;}
       void main(){
         if(getD(v)>.99998){gl_FragColor=vec4(1.);return;}
-        vec3 p=positionAt(v),a=positionAt(v+vec2(px.x,0.))-p,b=p-positionAt(v-vec2(px.x,0.)),c=positionAt(v+vec2(0.,px.y))-p,e=p-positionAt(v-vec2(0.,px.y));
+        vec3 p=positionAt(v);if(-p.z>130.){gl_FragColor=vec4(1.);return;} // depth is too coarse far away
+        vec3 a=positionAt(v+vec2(px.x,0.))-p,b=p-positionAt(v-vec2(px.x,0.)),c=positionAt(v+vec2(0.,px.y))-p,e=p-positionAt(v-vec2(0.,px.y));
         vec3 dx=dot(a,a)<dot(b,b)?a:b,dy=dot(c,c)<dot(e,e)?c:e;
         vec3 n=cross(dx,dy);float nl=length(n);if(nl<.000001){gl_FragColor=vec4(1.);return;}n/=nl;
         if(dot(n,-p)<0.)n=-n;

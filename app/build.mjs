@@ -18,7 +18,7 @@ html = html.replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]+>/, `<styl
 if (solo) html = html.replace('</head>', '<style>#online{display:none!important}</style></head>');
 else html = html.replace('<script src="car.js"></script>', '<script src="car.js"></script>\n<script src="config.js"></script>\n<script src="lib/colyseus.js"></script>\n<script src="net.js"></script>');
 fs.copyFileSync(path.join(nm, '@colyseus/sdk/dist/colyseus.js'), path.join(out, 'lib/colyseus.js'));
-for (const f of ['car.js', 'premium.js', 'realistic.js', 'extreme.js', 'performance.js', 'powerfx.js', 'circuit.js', 'alpine.js', 'net.js', 'privacy.html']) fs.copyFileSync(path.join(game, f), path.join(out, f));
+for (const f of ['car.js', 'premium.js', 'realistic.js', 'extreme.js', 'performance.js', 'powerfx.js', 'carfx.js', 'weather.js', 'showroom.js', 'bodies.js', 'grandprix.js', 'circuit.js', 'alpine.js', 'net.js', 'privacy.html']) fs.copyFileSync(path.join(game, f), path.join(out, f));
 fs.cpSync(path.join(game, 'music'), path.join(out, 'music'), { recursive: true });
 fs.cpSync(path.join(game, 'assets'), path.join(out, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(out, 'config.js'), `window.AFTERGLOW_SERVER=${JSON.stringify(url)};\n`);

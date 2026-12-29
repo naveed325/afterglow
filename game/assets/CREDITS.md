@@ -56,3 +56,8 @@ reference photos come from the Babylon.js Assets library
 ## Music
 "Whiteout", "Apex" and "Firstsnow" (`game/music/`) were composed and synthesised
 for Afterglow by `tools/make-music.py`. No samples or existing songs are used.
+
+## Pinecrest GP venue
+Grandstands, crowd, pit complex, bridges, tyre walls, buildings, vegetation, mountains, sponsor boards and
+road wear in `grandprix.js` are original procedural geometry and canvas art; sponsor names are invented.
+The mountains and gravel reuse the Babylon.js rock photos listed under Frostpeak (CC BY 4.0).

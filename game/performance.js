@@ -3,10 +3,10 @@
   'use strict';
   const levels=[
     {scale:1, reflection:1, interval:3, shadows:3, ao:true, bloom:.78},
-    {scale:.84, reflection:.8, interval:4, shadows:4, ao:true, bloom:.65},
-    {scale:.69, reflection:.58, interval:5, shadows:5, ao:false, bloom:.56},
-    {scale:.56, reflection:.42, interval:7, shadows:7, ao:false, bloom:.45},
-    {scale:.46, reflection:0, interval:9, shadows:9, ao:false, bloom:.4}
+    {scale:.88, reflection:.8, interval:4, shadows:4, ao:true, bloom:.65},
+    {scale:.78, reflection:.58, interval:5, shadows:5, ao:false, bloom:.56},
+    {scale:.69, reflection:.42, interval:7, shadows:7, ao:false, bloom:.45},
+    {scale:.60, reflection:0, interval:9, shadows:9, ao:false, bloom:.4}
   ];
   function governor(){
     let level=0,elapsed=0,n=0,slow=0,fast=0,hold=0,stable=0,fps=0,max=0;

@@ -51,15 +51,11 @@ try{
   assert.ok(assets.cityInstances>100);
   assert.ok(assets.tunnelInstances>200);
   assert.ok(assets.tunnelFixtures>20);
-  // Every model has a unique body, original aero part and identification plate.
-  const roster=await page.evaluate(()=>__g.CARS.map(c=>c.n));
-  assert.deepEqual(roster,['BMW M4','Mercedes-AMG C 63','Audi R8','Volkswagen Golf R']);
-  for(let i=0;i<4;i++){
-    await page.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});
-    assert.equal(await page.evaluate(()=>__g.graphics.assets.kit),true);
-    assert.equal(await page.evaluate(()=>__g.graphics.assets.rear),true);
-  }
-  console.log('PASS: bundled photomaterials, architectural tunnel and four original cars');
+  // Only licensed, race-ready imported models may appear in the garage.
+  assert.deepEqual(await page.evaluate(()=>AGVehicles.readyIds()),[0]);
+  assert.equal(await page.evaluate(()=>__g.graphics.vehicle.active),true);
+  assert.ok(await page.locator('#next').isDisabled());
+  console.log('PASS: bundled photomaterials, architectural tunnel and authored BMW');
   for(const quality of [0,1,2]){
     await page.evaluate(q=>{document.querySelectorAll('#gfx button')[q].click();__g.view(1/60);__g.draw()},quality);
     const state=await page.evaluate(()=>__g.graphics);
@@ -134,8 +130,8 @@ try{
   assert.ok(ultra.gfx.reflection[0]>640&&ultra.gfx.reflection[0]<=1536);
   // Non-uniform AO is evidence of rendered contact shading, not an empty pass.
   assert.ok(ultra.ao.max-ultra.ao.min>7&&ultra.ao.mean>100,JSON.stringify(ultra.ao));
-  // Select all four detailed bodies, then return to the BMW.
-  for(let i=0;i<4;i++){await extreme.evaluate(()=>{document.querySelector('#next').click();__g.view(.1);__g.draw()});assert.ok(await extreme.evaluate(()=>__g.graphics.extreme.heroTriangles>25000))}
+  assert.equal(ultra.gfx.vehicle.active,true);
+  assert.ok(ultra.gfx.vehicle.stats.triangles>100000);
   if(process.env.AFTERGLOW_EXTREME_MENU)await extreme.screenshot({path:process.env.AFTERGLOW_EXTREME_MENU});
   const xtRace=await extreme.evaluate(()=>{
     document.querySelector('#start').click();for(let i=0;i<470;i++){__g.step(1/60);__g.view(1/60)}
@@ -144,7 +140,7 @@ try{
     __g.inp.drift=true;__g.inp.steer=.8;
     for(let i=0;i<25;i++){__g.step(1/60);__g.view(1/60)}
     __g.hud(.2);__g.draw();
-    const drift=__g.graphics.extreme.drift,verts=me.m.b.getObjectByName('paint').geometry.attributes.position.count;
+    const drift=__g.graphics.extreme.drift,verts=me.m.imported.stats.triangles;
     __g.inp.drift=false;__g.inp.steer=0;me.boost=1;
     __g.step(1/60);__g.view(1/60);__g.draw();
     return {drift,verts,boost:me.m.fl.visible&&me.m.fl.name.includes('dimensional exhaust'),gl:__g.R.getContext().getError(),mode:__g.mode};
@@ -192,18 +188,18 @@ try{
   const offline=await boot({viewport:{width:720,height:480}},false,true);
   const offlineAssets=await offline.evaluate(()=>__g.graphics.assets);
   for(const name of ['asphalt','normal','roughness','night','concrete'])assert.equal(offlineAssets[name],false);
-  assert.equal(offlineAssets.kit,true);
-  assert.equal(offlineAssets.rear,true);
+  assert.equal(await offline.evaluate(()=>__g.graphics.vehicle.active),false);
+  assert.ok(await offline.locator('#start').isDisabled());
   assert.ok(offlineAssets.tunnelInstances>200);
   assert.ok(offlineAssets.cityInstances>100);
   await offline.evaluate(()=>document.querySelector('[data-q="4"]').click());
   await offline.waitForFunction(()=>__g.graphics.quality===4,null,{timeout:90000});
   assert.equal(await offline.evaluate(()=>__g.graphics.extreme.heroReady),true);
-  assert.ok(await offline.evaluate(()=>__g.graphics.extreme.heroTriangles>25000));
+  assert.equal(await offline.evaluate(()=>__g.graphics.vehicle.active),false);
   assert.equal(await offline.evaluate(()=>__g.graphics.extreme.ao),true);
   assert.equal(await offline.evaluate(()=>__g.R.getContext().getError()),0);
   await offline.close();
-  console.log('PASS: asset load failure keeps procedural graphics and track playable');
+  console.log('PASS: asset load failure keeps the garage available and disables races');
   assert.deepEqual(errors,[]);
 }catch(err){
   console.error(errors);

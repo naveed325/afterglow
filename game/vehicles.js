@@ -43,7 +43,7 @@
    if(![c.x,c.y,c.z,d.x,d.y,d.z].every(Number.isFinite)||Math.abs(c.x)<.45||Math.abs(c.z)<.6||c.y<.18||c.y>.65||d.y<.36||d.y>.95||d.z<.36||d.z>.95||d.x>d.z*.8||(i%2===0?c.x>0:c.x<0)||(i<2?c.z<0:c.z>0)){wheels.length=0;break}
    wheels.push({name:names[i],center:c,radius:(d.y+d.z)*.25});
   }
-  return{triangles:Math.round(tris),draws,textureBytes,wheels,race:wheels.length===4&&tris<=120000&&draws<=90&&textureBytes<=24e6,ai:wheels.length===4&&tris<=35000&&draws<=70&&textureBytes<=12e6};
+  return{triangles:Math.round(tris),draws,textureBytes,wheels,race:wheels.length===4&&tris<=120000&&draws<=90&&textureBytes<=24e6,ai:wheels.length===4&&tris<=48000&&draws<=70&&textureBytes<=12e6};
  }
  async function decode(buffer,id,yaw){
   validate(buffer);const loader=new T.GLTFLoader();if(window.MeshoptDecoder)loader.setMeshoptDecoder(window.MeshoptDecoder);
@@ -66,14 +66,18 @@
   }catch(e){console.info('Vehicle catalog unavailable:',e.message)}
  }
  const info=id=>personal.get(id)||slots.get(id)||null;
+ // A private showroom-only import is never silently promoted to a racing mesh.
+ const readyIds=()=>[0,1,2,3].filter(id=>(personal.get(id)||slots.get(id))?.hi.stats.race);
+ const raceId=(id,fine)=>{const v=fine?info(id):slots.get(id);return (fine?v?.hi.stats.race:v?.low?.stats.ai)?id:([0,1,2,3].find(i=>fine?slots.get(i)?.hi.stats.race:slots.get(i)?.low?.stats.ai)??null)};
+ const hasBundledRace=()=>raceId(-1,true)!==null&&raceId(-1,false)!==null;
  async function importFile(id,buffer,name,yaw=0){
   check(Number.isInteger(id)&&id>=0&&id<4,'Select a car first.');
   const hi=await decode(buffer,id,yaw);personal.set(id,{hi,author:name,license:'Private session preview — not shared',source:null,local:true});return info(id);
  }
  const forget=id=>personal.delete(id);
  function instance(id,{showroom,fine,color,style,quality}){
-  const entry=info(id);if(!entry)return null;
-  const variant=showroom?entry.hi:fine?(quality===0||quality===3?entry.low||entry.hi:entry.hi):entry.low;
+  const entry=showroom||fine?info(id):slots.get(id);if(!entry)return null;
+  const variant=showroom?entry.hi:fine?(entry.hi):entry.low;
   if(!variant||(!showroom&&(fine?!variant.stats.race:!variant.stats.ai)))return null;
   const root=variant.root.clone(true),materials=new Map(),paint=[];
   root.name='Imported vehicle';root.updateMatrixWorld(true);
@@ -83,10 +87,10 @@
    const copy=m=>{if(materials.has(m))return materials.get(m);
     let q=m.clone();if(/^AG_PAINT/i.test(q.name)||entry.paintMaterials?.includes(q.name)){
      if(q.isMeshStandardMaterial&&!q.isMeshPhysicalMaterial){q=new T.MeshPhysicalMaterial({color:q.color,map:q.map,normalMap:q.normalMap,roughnessMap:q.roughnessMap,metalnessMap:q.metalnessMap,aoMap:q.aoMap,side:q.side,name:q.name});}
-     q.color.set(color);q.roughness=.24;q.metalness=.46;q.clearcoat=1;q.clearcoatRoughness=.07;
-     const finish=window.AGCarFX?.FINISH[style?.finish];if(finish){const {n,...f}=finish;Object.assign(q,f)}paint.push(q);
+     q.color.set(color).convertSRGBToLinear();q.roughness=.28;q.metalness=.36;q.clearcoat=.82;q.clearcoatRoughness=.13;
+     const finish=window.AGCarFX?.FINISH[style?.finish];if(finish){const {n,...f}=finish;Object.assign(q,f);q.clearcoatRoughness=Math.max(.10,q.clearcoatRoughness);q.clearcoat=Math.min(.86,q.clearcoat)}paint.push(q);
     }
-    q.envMapIntensity=.9;materials.set(m,q);return q};
+    q.envMapIntensity=showroom?.72:.64;materials.set(m,q);return q};
    o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
   });
   const wheels=[];if(variant.stats.wheels.length===4)for(const w of variant.stats.wheels){
@@ -94,5 +98,5 @@
   }
   return{root,wheels,stats:variant.stats,entry,paint,dispose(){for(const m of materials.values())m.dispose()},update(angle,steer){for(let i=0;i<wheels.length;i++){wheels[i].turn.rotation.y=i<2?steer:0;wheels[i].spin.rotation.x=angle}}};
  }
- window.AGVehicles={preload,info,importFile,forget,instance};
+ window.AGVehicles={preload,info,importFile,forget,instance,readyIds,raceId,hasBundledRace};
 })();

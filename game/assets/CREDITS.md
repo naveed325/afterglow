@@ -39,7 +39,7 @@ trademark/logo textures omitted. A simple original wiper pair and Afterglow
 aero kit replace those items. The mesh payload is gzip-compressed and split
 into local chunks; it is loaded only on Extreme selection. Reproduce with
 `python tools/build-extreme-car.py <CarConcept/glTF directory> game/assets`.
-Legacy source/hero geometry is retained as repository history but no longer loaded by the running game. The four original fallback vehicles are independently generated in bodies.js. Manufacturer names are descriptive only (no OEM endorsement or OEM CAD mesh). The CC0 environment photograph is reused by env.js. No commercial racing-game asset is included.
+Legacy source/hero geometry is retained as repository history but no longer loaded by the running game. The four original vehicle shapes are independently generated in bodies.js and retained for the legacy cockpit and compatibility tests; their exteriors are hidden. Manufacturer names are descriptive only (no OEM endorsement or OEM CAD mesh). The CC0 environment photograph is reused by env.js. No commercial racing-game asset is included.
 
 The facade and shop textures, coastline props, exhaust jets, skid ribbons
 and smoke shaders in `extreme.js` are original procedural graphics.
@@ -75,10 +75,23 @@ The mountains and gravel reuse the Babylon.js rock photos listed under Frostpeak
   Afterglow derivatives: `vehicles/bmw-m4.glb` and `vehicles/bmw-m4-low.glb`,
   normalized to game scale, separated wheel meshes into four groups, removed
   badges and hidden engine geometry, replaced livery with customizable paint,
-  refined PBR materials, reduced triangle counts and texture resolution, and
-  meshopt-compressed for real-time rendering. Attribution is embedded in both
+  refined PBR materials, preserved the authored exterior surface and normals
+  in the detailed model (107,886 triangles), selectively simplified small
+  details, created a 45,470-triangle AI model, reduced texture resolution,
+  and meshopt-compressed both for real-time rendering. Attribution is embedded in both
   GLBs and available in the garage Customise panel. Model is not OEM-supplied
   or officially endorsed; review any brand approvals required for distribution.
 - **Studio Small 09**, Sergej Majboroda — https://polyhaven.com/a/studio_small_09,
   CC0 1.0. Downloaded 1K HDR and filtered to 512×256 in linear radiance;
   bundled locally as `studio-small-09.hdr`. Used for real image-based reflections.
+
+## Frostpeak photographic environment
+- **Bergen HDRI**, Poly Haven, CC0 1.0: https://polyhaven.com/a/bergen.
+  Original 1K HDR verified against the Poly Haven API; downsampled in linear
+  radiance using tools/downsample-hdr.py to alpine-sky.hdr (512×256).
+  Used for IBL and sun direction; the visible sky is a filtered matching
+  procedural atmosphere rather than a low-resolution photographed horizon.
+- **Fir Tree 01**, Poly Haven, CC0 1.0: https://polyhaven.com/a/fir_tree_01.
+  Twig diffuse/alpha and bark diffuse maps adapted with original snow tint,
+  alpha-cut branch atlas and bark material, using tools/build-snow-vegetation.py.
+  Local assets: alpine-fir.png and alpine-bark.jpg.

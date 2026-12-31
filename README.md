@@ -48,14 +48,11 @@ should update together for rear bolt support.
 
 ### German performance lineup and premium city circuit
 
-The four original interpretations are **BMW M4, Mercedes-AMG C 63, Audi R8
-and Volkswagen Golf R**. Each uses independently generated body panels, lamps,
-grille, tyres, wheels, distinct axle spacing and two mesh-detail levels,
-plus a single-mesh distance LOD. All AI cars use these models as well. The
-names are descriptive; these are not licensed manufacturer models or copies
-of commercial racing-game assets. Use the same version for multiplayer:
-the selection indices are now 0–3. Existing car selection and paint presets
-are migrated to new keys.
+The visible racing fleet currently uses the authored BMW M4 model (including
+the eight-car one-make AI grid). Mercedes-AMG C 63, Audi R8 and Volkswagen
+Golf R remain reserved gameplay IDs 1–3, but their old procedural exteriors
+are not shown. They can return when approved GLB assets are available.
+Physics, saved paint slots and multiplayer IDs remain compatible.
 
 The city circuit adds photo-scanned asphalt
 (diffuse, normal and roughness), a photo-based night reflection environment,
@@ -202,8 +199,11 @@ device FPS. No extra Render GPU deployment or server setting is required.
 
 ### Detailed GLB vehicles
 Afterglow now supports local, authored GLB 2.0 vehicles for the garage and race.
-BMW M4 has separate high and low meshes (99k/33k triangles) with animated wheel
-groups, PBR paint and a photographic studio HDR. The Mercedes, Audi and VW
-original meshes remain until their licensed replacements are supplied.
+BMW M4 has separate high and low meshes (108k/45k triangles) with retained
+exterior surface normals, animated wheel groups, PBR paint and a photographic
+studio HDR. The Mercedes, Audi and VW slots await approved asset replacements.
+Frostpeak uses photographic HDR lighting and a matching filtered atmosphere, photo-textured alpha-cut fir branches,
+snow/rock terrain shading and restrained snow dust. Combat effects use
+three-dimensional energy geometry and bounded particle pools.
 See [vehicle asset workflow](docs/vehicle-assets.md) for preparing/importing the
 remaining cars, runtime limits, fallbacks and attribution requirements.

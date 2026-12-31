@@ -31,6 +31,7 @@
 
   const v=new T.Vector3;let share=1;
   return{emit,streaks,
+   snowDust(f,s,speed){const p=v.copy(f.p).addScaledVector(f.r,s).addScaledVector(f.t,-1.73);for(let k=0;k<2;k++)emit(p.x,p.y+.13,p.z,f.t.x*speed*.44+f.r.x*s*rnd(1.8,.3),rnd(1.4,.4),f.t.z*speed*.44+f.r.z*s*rnd(1.8,.3),rnd(.46,.24),.12,.52,.72,.80,.89,.22,0,1.8)},
    debris(p,vel,n,color,power=1){for(let k=0;k<n*share;k++){const s=rnd(.16,.05),c=Math.random()<.45?color:Math.random()<.5?[.07,.075,.08]:[.45,.47,.48];emit(p.x+rnd(.7,-.7),p.y+rnd(.8,.25),p.z+rnd(.7,-.7),vel.x*rnd(.9,.4)+rnd(5,-5)*power,rnd(6,2)*power,vel.z*rnd(.9,.4)+rnd(5,-5)*power,rnd(1.3,.7),s,s,...c,1,1,13)}},
    // everything one car throws up, from its speed, slip, health and the surface under it
    car(c,dt,w){const f=c.f,V=c.v,go=dt*60*share;if(c.dead||c.m.far||dt<=0)return;const wheel=(s,y=.12)=>v.copy(f.p).addScaledVector(f.r,s).addScaledVector(f.t,-1.75).setY(f.p.y+y);

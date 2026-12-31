@@ -39,7 +39,7 @@ trademark/logo textures omitted. A simple original wiper pair and Afterglow
 aero kit replace those items. The mesh payload is gzip-compressed and split
 into local chunks; it is loaded only on Extreme selection. Reproduce with
 `python tools/build-extreme-car.py <CarConcept/glTF directory> game/assets`.
-Legacy source/hero geometry is retained as repository history but no longer loaded by the running game. The four current vehicles are independently generated in bodies.js, and manufacturer names are descriptive only (no OEM endorsement or licensed OEM mesh). The CC0 environment photograph is reused by env.js. No commercial racing-game asset is included.
+Legacy source/hero geometry is retained as repository history but no longer loaded by the running game. The four original fallback vehicles are independently generated in bodies.js. Manufacturer names are descriptive only (no OEM endorsement or OEM CAD mesh). The CC0 environment photograph is reused by env.js. No commercial racing-game asset is included.
 
 The facade and shop textures, coastline props, exhaust jets, skid ribbons
 and smoke shaders in `extreme.js` are original procedural graphics.
@@ -61,3 +61,24 @@ for Afterglow by `tools/make-music.py`. No samples or existing songs are used.
 Grandstands, crowd, pit complex, bridges, tyre walls, buildings, vegetation, mountains, sponsor boards and
 road wear in `grandprix.js` are original procedural geometry and canvas art; sponsor names are invented.
 The mountains and gravel reuse the Babylon.js rock photos listed under Frostpeak (CC BY 4.0).
+
+
+## Detailed vehicle and photographic showroom
+
+- **BMW M4 Competition M Package**, SRT Perfomance™ (TheRealSRT).
+  Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/);
+  original listing: https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b.
+  The listing was unavailable when preparing this update. The author, original
+  source and CC-BY-4.0 license are embedded in the publicly redistributed GLB
+  at https://github.com/coopercodes/bmwGLB (also documented in its README).
+  Source SHA-256: 913ac951ba2645777c91393b86aed2def2433a807e57e626b203908aa474b8fb.
+  Afterglow derivatives: `vehicles/bmw-m4.glb` and `vehicles/bmw-m4-low.glb`,
+  normalized to game scale, separated wheel meshes into four groups, removed
+  badges and hidden engine geometry, replaced livery with customizable paint,
+  refined PBR materials, reduced triangle counts and texture resolution, and
+  meshopt-compressed for real-time rendering. Attribution is embedded in both
+  GLBs and available in the garage Customise panel. Model is not OEM-supplied
+  or officially endorsed; review any brand approvals required for distribution.
+- **Studio Small 09**, Sergej Majboroda — https://polyhaven.com/a/studio_small_09,
+  CC0 1.0. Downloaded 1K HDR and filtered to 512×256 in linear radiance;
+  bundled locally as `studio-small-09.hdr`. Used for real image-based reflections.

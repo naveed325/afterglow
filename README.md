@@ -198,3 +198,12 @@ and budget reduction/recovery. Both browser tests accept
 `AFTERGLOW_CHROMIUM=/path/to/chromium` and `AFTERGLOW_SOFTWARE_GL=1`.
 A software renderer checks correctness and workload changes, not physical
 device FPS. No extra Render GPU deployment or server setting is required.
+
+
+### Detailed GLB vehicles
+Afterglow now supports local, authored GLB 2.0 vehicles for the garage and race.
+BMW M4 has separate high and low meshes (99k/33k triangles) with animated wheel
+groups, PBR paint and a photographic studio HDR. The Mercedes, Audi and VW
+original meshes remain until their licensed replacements are supplied.
+See [vehicle asset workflow](docs/vehicle-assets.md) for preparing/importing the
+remaining cars, runtime limits, fallbacks and attribution requirements.
